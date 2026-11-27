@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GANAMOS - Elegí una estrella</title>
+
+  <!-- Fuente Ganamos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="dropping">
+  <canvas id="sky"></canvas>
+
+  <!-- Splash / pantalla de inicio (UN SOLO BLOQUE) -->
+  <div id="splash" aria-hidden="false">
+    <div id="splash-stars" aria-hidden="true"><!-- stars will be injected here --></div>
+
+    <div id="splash-content" role="dialog" aria-label="Pantalla de carga">
+      <!-- Ajustá la ruta si tus imágenes están en otra carpeta -->
+      <img id="logo2" src="images/logo2.png" alt="GANAMOS" />
+      <div id="loading-wrap" aria-hidden="true">
+        <div id="loading-label">Cargando el juego...</div>
+        <div id="loading-bar">
+          <div id="loading-progress" style="width:0%"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HEADER / TITLE (fixed top, centered) -->
+  <header class="page-header" role="banner">
+    <h1>Elegí una estrella</h1>
+    <p class="page-sub">★ Una sola por día ★</p>
+  </header>
+
+  <main>
+    <!-- hidden logo that will be moved to footer after splash -->
+    <img id="logo" src="images/logo.png" alt="GANAMOS" class="hide-until-bottom" />
+
+    <div class="stars" role="list" aria-label="Elegí una estrella">
+      <button class="star final-1" data-index="0" aria-label="Estrella izquierda" role="listitem">
+        <div class="star-inner" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="star-svg" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+            <ellipse class="white-halo" cx="60" cy="28" rx="26" ry="12" />
+            <path class="halo" d=""></path>
+            <path class="body" d=""></path>
+            <path class="rim" d=""></path>
+          </svg>
+          <div class="ground-shadow" aria-hidden="true"></div>
+        </div>
+      </button>
+
+      <button class="star final-2" data-index="1" aria-label="Estrella central" role="listitem">
+        <div class="star-inner" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="star-svg" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+            <ellipse class="white-halo" cx="60" cy="26" rx="30" ry="14" />
+            <path class="halo" d=""></path>
+            <path class="body" d=""></path>
+            <path class="rim" d=""></path>
+          </svg>
+          <div class="ground-shadow" aria-hidden="true"></div>
+        </div>
+      </button>
+
+      <button class="star final-3" data-index="2" aria-label="Estrella derecha" role="listitem">
+        <div class="star-inner" aria-hidden="true">
+          <svg viewBox="0 0 120 120" class="star-svg" xmlns="http://www.w3.org/2000/svg" overflow="visible">
+            <ellipse class="white-halo" cx="60" cy="28" rx="26" ry="12" />
+            <path class="halo" d=""></path>
+            <path class="body" d=""></path>
+            <path class="rim" d=""></path>
+          </svg>
+          <div class="ground-shadow" aria-hidden="true"></div>
+        </div>
+      </button>
+    </div>
+
+<!-- modal dentro de index.html: reemplaza el bloque existente por esto -->
+<div id="result" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-content">
+    <img class="modal-dog" src="images/perrito.png" alt="" draggable="false" />
+    <h2 id="modal-title">¡Ganaste!</h2>
+    <p id="prize-text"></p>
+    <div class="prize-ticket">
+      <div><span>Usuario</span><b id="ticket-user"></b></div>
+      <div><span>Fecha</span><b id="ticket-date"></b></div>
+      <div><span>Hora</span><b id="ticket-time"></b></div>
+      <div><span>Juego</span><b>Estrellas</b></div>
+    </div>
+    <button id="btn-reclamar" class="btn-primary">
+      <span>RECLAMAR PREMIO 📸</span>
+      <small>Sacale captura y mandala acá</small>
+    </button>
+    <p class="prize-note">Volvé mañana por otra estrella ⭐</p>
+  </div>
+</div>
+
+    <div id="player-gate" class="hidden">
+      <div class="gate-card">
+        <img class="gate-dog" src="images/perrito.png" alt="" draggable="false" />
+        <label for="player-name">Tu usuario de Ganamos</label>
+        <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Escribí tu usuario" />
+        <div id="player-error">Poné tu usuario para jugar</div>
+        <button id="player-ok" class="btn-gate">¡DALE, A JUGAR!</button>
+      </div>
+    </div>
+
+    <div id="confetti" aria-hidden="true"></div>
+  </main>
+
+  <!-- footer container where logo will be moved -->
+  <footer id="bottom-logo-container" aria-hidden="true"></footer>
+
+  <!-- defs (filters / gradients kept minimal) -->
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="haloBlur" x="-200%" y="-200%" width="500%" height="500%" filterUnits="userSpaceOnUse">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="10" result="g"/>
+        <feMerge><feMergeNode in="g"/><feMergeNode in="SourceGraphic"/></feMerge>
+      </filter>
+
+      <linearGradient id="gradA" x1="0" y1="0" x2="1" y2="1">
+        <stop offset="0%" stop-color="#fff6d6"/>
+        <stop offset="45%" stop-color="#ffe9a8"/>
+        <stop offset="75%" stop-color="#E5B94E"/>
+        <stop offset="100%" stop-color="#a8781c"/>
+      </linearGradient>
+    </defs>
+  </svg>
+
+  <!-- audio -->
+  <audio id="claim-sound" preload="auto" aria-hidden="true">
+    <source src="sound/claim.mp3" type="audio/mpeg">
+  </audio>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600">
+  <defs>
+    <linearGradient id="gold" x1="0" x2="1">
+      <stop offset="0" stop-color="#8a6417"/>
+      <stop offset=".35" stop-color="#ffe9a8"/>
+      <stop offset=".6" stop-color="#e5b94e"/>
+      <stop offset="1" stop-color="#7a5510"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="0" x2="1">
+      <stop offset="0" stop-color="#2a1c3a"/>
+      <stop offset=".4" stop-color="#9c8fb0"/>
+      <stop offset=".55" stop-color="#ede9ed"/>
+      <stop offset="1" stop-color="#2a1c3a"/>
+    </linearGradient>
+    <linearGradient id="stock" x1="0" x2="1">
+      <stop offset="0" stop-color="#2b0754"/>
+      <stop offset=".4" stop-color="#aa02e5"/>
+      <stop offset=".6" stop-color="#7a14c0"/>
+      <stop offset="1" stop-color="#22053f"/>
+    </linearGradient>
+    <g id="rifle">
+      <!-- cañón (boca en 0,0) -->
+      <rect x="-11" y="0" width="22" height="300" rx="4" fill="url(#steel)" stroke="#1a0d29" stroke-width="3"/>
+      <rect x="-15" y="-4" width="30" height="16" rx="4" fill="url(#gold)" stroke="#4a3208" stroke-width="2"/>
+      <rect x="-3" y="-16" width="6" height="14" rx="2" fill="url(#gold)"/>
+      <rect x="-14" y="120" width="28" height="12" rx="3" fill="url(#gold)" stroke="#4a3208" stroke-width="2"/>
+      <!-- guardamanos -->
+      <path d="M-20 180 L20 180 L24 300 L-24 300 Z" fill="url(#stock)" stroke="#16032b" stroke-width="3"/>
+      <!-- cajón de mecanismos dorado -->
+      <rect x="-30" y="296" width="60" height="90" rx="8" fill="url(#gold)" stroke="#4a3208" stroke-width="3"/>
+      <circle cx="0" cy="340" r="9" fill="#aa02e5" stroke="#4a3208" stroke-width="3"/>
+      <!-- culata -->
+      <path d="M-30 384 L30 384 L56 600 L-56 600 Z" fill="url(#stock)" stroke="#16032b" stroke-width="3"/>
+      <!-- pica ♠ dorada en la culata -->
+      <path d="M0 430 C-22 458 -30 470 -30 484 C-30 498 -14 504 -4 494 L-10 514 L10 514 L4 494 C14 504 30 498 30 484 C30 470 22 458 0 430 Z" fill="url(#gold)" stroke="#4a3208" stroke-width="2"/>
+    </g>
+  </defs>
+  <use href="#rifle" transform="translate(380 80) rotate(18)"/>
+  <use href="#rifle" transform="translate(820 80) rotate(-18)"/>
+  <use href="#rifle" transform="translate(600 40)"/>
+</svg>

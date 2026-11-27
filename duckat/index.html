@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GANAMOS - Tiro al blanco</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <div id="game-container">
+    <div class="stage-background"></div>
+    <div class="sparkles"></div>
+
+    <div class="curtain left-curtain"></div>
+    <div class="curtain right-curtain"></div>
+
+    <div id="intro-screen">
+      <div class="top-banner">
+        <h1><img class="brand-logo" src="assets/logo-ganamos.png" alt="GANAMOS" draggable="false" /></h1>
+        <div class="banner-sub">★ TIRO AL BLANCO ★</div>
+      </div>
+      <div id="player-box">
+        <label for="player-name">Tu usuario de Ganamos</label>
+        <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Escribí tu usuario" />
+        <div id="player-error">Poné tu usuario para jugar</div>
+      </div>
+      <div id="start-btn" onclick="startGame()">¡JUGAR!</div>
+    </div>
+
+    <div id="game-ui">
+      <div id="score-board">
+        <span class="score-label">PERRITOS:</span>
+        <span id="duck-counter" class="score-value">20</span>
+      </div>
+
+      <div class="progress-wrapper">
+        <div class="progress-bar">
+          <div id="progress-fill"></div>
+          <div class="tick" style="left: 25%"><span>3</span></div>
+          <div class="tick" style="left: 50%"><span>6</span></div>
+          <div class="tick" style="left: 75%"><span>9</span></div>
+          <div class="tick" style="left: 100%"><span>12</span></div>
+        </div>
+        <div class="progress-label">MEDIDOR DE BONO</div>
+      </div>
+
+      <div id="bonus-popup">¡BONO 50%!</div>
+    </div>
+
+    <div class="waves-layer back-layer">
+      <div class="wave wave-back"></div>
+    </div>
+
+    <div id="ducks-layer"></div>
+
+    <div class="waves-layer front-layer">
+      <div class="wave wave-front"></div>
+      <div class="bush bush-left"></div>
+      <div class="bush bush-right"></div>
+    </div>
+
+    <div class="stage-floor"></div>
+
+    <div class="rifle-container" aria-hidden="true">
+      <img class="rifle-image" src="assets/rifles-ganamos.svg" alt="" draggable="false" />
+      <div class="muzzle-flash flash-1"></div>
+      <div class="muzzle-flash flash-2"></div>
+      <div class="muzzle-flash flash-3"></div>
+    </div>
+
+    <audio id="shot-audio" src="assets/disparo.mp3" preload="auto"></audio>
+
+  </div>
+
+  <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

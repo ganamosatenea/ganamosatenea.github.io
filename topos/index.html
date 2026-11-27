@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GANAMOS - Golpeá al Topo</title>
+
+    <!-- Fuente Ganamos -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <!-- Pantalla de carga -->
+    <div id="loader-screen">
+        <div class="loader-content">
+            <img src="logo.png" alt="GANAMOS" class="loader-logo">
+            <div class="progress-container">
+                <div id="progress-bar" class="progress-bar"></div>
+            </div>
+            <p id="loader-text">Cargando el juego... 0%</p>
+        </div>
+    </div>
+
+    <img class="brand-top" src="logo-texto.png" alt="GANAMOS">
+    <h1>¡Golpeá al Topo!</h1>
+
+    <div class="hud">
+        <div class="hud-item"><span>Topos</span><b id="score">0</b></div>
+        <div class="hud-item"><span>Tiempo</span><b><span id="time-left">15</span>s</b></div>
+    </div>
+
+    <div class="grid">
+        <div class="hole" id="1"></div>
+        <div class="hole" id="2"></div>
+        <div class="hole" id="3"></div>
+        <div class="hole" id="4"></div>
+        <div class="hole" id="5"></div>
+        <div class="hole" id="6"></div>
+        <div class="hole" id="7"></div>
+        <div class="hole" id="8"></div>
+        <div class="hole" id="9"></div>
+    </div>
+
+    <div id="player-box">
+        <label for="player-name">Tu usuario de Ganamos</label>
+        <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Escribí tu usuario" />
+        <div id="player-error">Poné tu usuario para jugar</div>
+    </div>
+
+    <button id="start-btn">¡A jugar!</button>
+
+    <!-- Avisos de bono durante la partida -->
+    <div id="bonus-toast" class="toast hidden">
+        <span id="bonus-text">¡Bono de 50%!</span>
+    </div>
+
+    <!-- Cartel final -->
+    <div id="final-modal" class="modal hidden">
+        <div class="modal-content">
+            <img class="modal-dog" src="perrito.png" alt="" draggable="false">
+            <h2 id="final-title">¡Ganaste!</h2>
+            <p id="final-message">BONO DEL 0%</p>
+            <div class="prize-ticket">
+                <div><span>Usuario</span><b id="ticket-user">-</b></div>
+                <div><span>Fecha</span><b id="ticket-date">-</b></div>
+                <div><span>Hora</span><b id="ticket-time">-</b></div>
+                <div><span>Topos</span><b id="ticket-score">0</b></div>
+            </div>
+            <a id="claim-btn" href="https://www.ganamos.latino/">
+                <span>RECLAMAR PREMIO 📸</span>
+                <small>Sacale captura y mandala acá</small>
+            </a>
+            <button id="retry-btn" class="hidden">Jugar otra vez</button>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>

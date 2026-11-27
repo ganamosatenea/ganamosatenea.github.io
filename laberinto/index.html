@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GANAMOS — Laberinto del Tesoro</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,400;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+
+    html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+
+    /* Paleta Ganamos */
+    :root {
+      --violet: #AA02E5;
+      --violet-2: #A619E1;
+      --violet-deep: #4D1A87;
+      --violet-darker: #2a0a52;
+      --night: #110720;
+      --gold: #E5B94E;
+      --gold-light: #ffe9a8;
+      --gold-dark: #8a6417;
+      --chrome: #EDE9ED;
+      --ink: #16032b;
+
+      --ff-body: 'Open Sans', system-ui, -apple-system, Segoe UI, Roboto, Arial, sans-serif;
+    }
+
+    body {
+      font-family: var(--ff-body);
+      background:
+        radial-gradient(1200px 700px at 50% -10%, rgba(170,2,229,.30), transparent 60%),
+        radial-gradient(900px 600px at 80% 100%, rgba(229,185,78,.10), transparent 60%),
+        linear-gradient(160deg, #0b0416 0%, var(--night) 35%, var(--violet-darker) 100%);
+      min-height: 100vh;
+      color: var(--chrome);
+      overflow-x: hidden;
+      position: relative;
+      line-height: 1.6;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Texto cromado / dorado reutilizable */
+    .chrome-text {
+      background: linear-gradient(to bottom, #ffffff, var(--chrome) 45%, #b9a9c9 55%, #ffffff);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 0 14px rgba(170,2,229,.6));
+    }
+    .gold-text {
+      background: linear-gradient(to bottom, #fff6d6, var(--gold-light) 40%, var(--gold) 75%, #d9a63a);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 2px 0 var(--ink)) drop-shadow(0 0 10px rgba(229,185,78,.45));
+    }
+
+    /* Preloader */
+    #preloader {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      background: radial-gradient(circle at 50% 40%, #3a0d6e 0%, var(--night) 70%);
+      transition: opacity .5s ease, visibility .5s ease;
+    }
+    #preloader.hidden { opacity: 0; visibility: hidden; }
+
+    #logo {
+      width: 320px;
+      max-width: 78vw;
+      height: auto;
+      animation: logoFloat 2.5s ease-in-out infinite;
+      filter: drop-shadow(0 10px 30px rgba(170,2,229,.6));
+    }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-14px); }
+    }
+
+    .loading-progress { margin-top: 30px; width: 320px; max-width: 80vw; }
+
+    .progress-bar-container {
+      width: 100%;
+      height: 10px;
+      background: rgba(17,7,32,.85);
+      border: 2px solid var(--gold);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--violet-deep), var(--violet), var(--gold), var(--violet));
+      background-size: 200% 100%;
+      width: 0%;
+      border-radius: 10px;
+      transition: width .1s linear;
+      animation: shimmer 1.5s infinite;
+      box-shadow: 0 0 10px rgba(170,2,229,.65);
+    }
+    @keyframes shimmer {
+      0% { background-position: 200% 0; }
+      100% { background-position: -200% 0; }
+    }
+    .progress-text {
+      margin-top: 10px;
+      font-size: .9rem;
+      font-weight: 700;
+      color: var(--gold);
+      letter-spacing: .5px;
+    }
+
+    /* Contenedor del juego */
+    .container {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .header-section {
+      text-align: center;
+      margin-bottom: 26px;
+      animation: fadeInDown 1s ease;
+      max-width: 960px;
+    }
+    @keyframes fadeInDown {
+      from { opacity: 0; transform: translateY(-30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-top {
+      display: block;
+      width: min(280px, 70vw);
+      height: auto;
+      margin: 0 auto 14px;
+      filter: drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(170,2,229,.6));
+    }
+
+    .event-badge {
+      display: inline-block;
+      padding: 8px 18px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--gold-light), var(--gold) 55%, #c9962f);
+      font-size: clamp(.8rem, 2.2vw, .95rem);
+      line-height: 1;
+      letter-spacing: 1px;
+      color: var(--night);
+      margin-bottom: 14px;
+      box-shadow: 0 4px 20px rgba(229,185,78,.45);
+      text-transform: uppercase;
+      font-weight: 800;
+    }
+
+    h1 {
+      font-weight: 800;
+      font-style: italic;
+      text-transform: uppercase;
+      line-height: 1.15;
+      font-size: clamp(2rem, 5vw, 3.4rem);
+      margin-bottom: 10px;
+    }
+
+    .subtitle {
+      max-width: 640px;
+      margin: 0 auto;
+      color: var(--chrome);
+      font-size: clamp(1rem, 2.2vw, 1.1rem);
+      font-weight: 600;
+      line-height: 1.6;
+    }
+    .subtitle b { color: var(--gold); }
+
+    /* Laberinto */
+    .game-wrapper {
+      animation: fadeInUp 1s ease .25s both;
+      margin-top: 8px;
+      width: 100%;
+      display: grid;
+      place-items: center;
+    }
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(30px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .canvas-container {
+      position: relative;
+      display: inline-block;
+      background: linear-gradient(135deg, var(--violet-deep) 0%, var(--night) 100%);
+      border: 4px solid var(--gold);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow:
+        0 22px 62px rgba(170,2,229,.40),
+        0 0 30px rgba(229,185,78,.25),
+        inset 0 1px 0 rgba(255,255,255,.08);
+      max-width: 95vw;
+    }
+
+    #mazeCanvas {
+      display: block;
+      border-radius: 10px;
+      box-shadow: 0 10px 30px rgba(0,0,0,.5);
+      max-width: 100%;
+      height: auto;
+      touch-action: manipulation;
+    }
+    @media (pointer: coarse) { #mazeCanvas { cursor: pointer; } }
+
+    /* Controles del celular */
+    .mobile-controls {
+      display: none;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      max-width: 300px;
+      margin: 20px auto;
+    }
+    .control-btn {
+      background: linear-gradient(180deg, var(--violet), var(--violet-deep));
+      border: 3px solid var(--gold);
+      border-radius: 15px;
+      padding: 18px;
+      font-size: 1.5rem;
+      color: #fff;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: 0 4px 15px rgba(170,2,229,.5);
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      font-weight: 800;
+    }
+    .control-btn:active { transform: scale(0.95); box-shadow: 0 2px 10px rgba(229,185,78,.7); }
+    .control-btn.up { grid-column: 2; }
+    .control-btn.left { grid-column: 1; }
+    .control-btn.down { grid-column: 2; }
+    .control-btn.right { grid-column: 3; }
+
+    /* Instrucciones */
+    .instructions {
+      margin-top: 22px;
+      padding: 20px;
+      background: rgba(17,7,32,.6);
+      border-radius: 15px;
+      border: 2px solid rgba(229,185,78,.45);
+      box-shadow: 0 5px 20px rgba(0,0,0,.3);
+      max-width: 600px;
+    }
+    .instructions h3 {
+      color: var(--gold);
+      font-size: 1.3rem;
+      margin-bottom: 10px;
+      font-weight: 800;
+      font-style: italic;
+      text-transform: uppercase;
+    }
+    .instructions p {
+      color: var(--chrome);
+      font-size: 0.95rem;
+      line-height: 1.7;
+      margin: 0 auto 8px;
+    }
+    .instructions strong { color: var(--gold-light); }
+
+    .keys { display: flex; justify-content: center; gap: 10px; margin-top: 15px; flex-wrap: wrap; }
+    .key {
+      background: linear-gradient(180deg, var(--violet), var(--violet-deep));
+      padding: 10px 20px;
+      border-radius: 8px;
+      font-weight: 800;
+      font-size: 0.9rem;
+      border: 2px solid var(--gold);
+      color: #fff;
+    }
+
+    /* Cartel de premio */
+    .result-modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(11,4,22,.85);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 1000;
+      padding: 20px;
+      animation: fadeIn .3s ease;
+    }
+    .result-modal.show { display: flex; }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+    .modal-content {
+      background: radial-gradient(circle at 50% 0%, var(--violet-2) 0%, var(--violet-deep) 50%, var(--night) 100%);
+      border: 5px solid var(--gold);
+      border-radius: 22px;
+      padding: 18px 24px 24px;
+      margin-top: 50px;
+      max-width: 380px;
+      width: 100%;
+      text-align: center;
+      position: relative;
+      box-shadow: 0 30px 80px rgba(0,0,0,.6), 0 0 40px rgba(170,2,229,.55);
+      animation: modalIn .5s cubic-bezier(.68,-.55,.265,1.55);
+    }
+    @keyframes modalIn {
+      from { opacity: 0; transform: scale(.85) translateY(40px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .close {
+      position: absolute;
+      right: 12px;
+      top: 12px;
+      color: var(--gold);
+      font-size: 28px;
+      font-weight: bold;
+      cursor: pointer;
+      width: 36px;
+      height: 36px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: rgba(17,7,32,.6);
+      border: 2px solid rgba(229,185,78,.6);
+      line-height: 1;
+    }
+
+    .modal-dog {
+      display: block;
+      width: 110px;
+      height: auto;
+      margin: -84px auto 2px;
+      filter: drop-shadow(0 0 16px rgba(170,2,229,.8));
+      animation: bounce 1.2s ease infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+
+    .modal-title {
+      font-weight: 800;
+      font-style: italic;
+      text-transform: uppercase;
+      font-size: clamp(1.7rem, 6vw, 2.2rem);
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .prize-text {
+      font-weight: 800;
+      text-transform: uppercase;
+      font-size: clamp(1.8rem, 7vw, 2.4rem);
+      line-height: 1.15;
+      margin: 4px 0 6px;
+    }
+
+    .prize-description {
+      font-size: .92rem;
+      font-weight: 600;
+      color: var(--chrome);
+      margin-bottom: 12px;
+    }
+
+    .prize-ticket {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 14px;
+      padding: 10px 14px;
+      margin: 0 0 14px;
+      background: rgba(17,7,32,.65);
+      border: 2px dashed rgba(229,185,78,.7);
+      border-radius: 12px;
+      text-align: center;
+    }
+    .prize-ticket div { display: flex; flex-direction: column; min-width: 0; }
+    .prize-ticket span { font-size: 11px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); }
+    .prize-ticket b { font-size: 16px; font-weight: 800; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    .modal-button {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 100%;
+      background: linear-gradient(180deg, var(--gold-light), var(--gold) 50%, var(--gold-dark));
+      color: var(--night);
+      border: 3px solid #fff;
+      padding: 12px;
+      border-radius: 12px;
+      cursor: pointer;
+      font-family: var(--ff-body);
+      font-weight: 800;
+      box-shadow: 0 0 18px rgba(229,185,78,.6);
+      transition: transform .15s ease;
+    }
+    .modal-button span { font-size: 1.15rem; }
+    .modal-button small { font-size: .78rem; font-weight: 600; opacity: .85; }
+    .modal-button:active { transform: scale(.96); }
+
+    .prize-note { margin-top: 12px; font-size: .85rem; font-weight: 700; color: var(--chrome); opacity: .9; }
+
+    /* Pantalla para poner el usuario */
+    #player-gate {
+      position: fixed; inset: 0; z-index: 900;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(11,4,22,.7);
+      backdrop-filter: blur(4px);
+      padding: 20px;
+    }
+    #player-gate.hidden { display: none; }
+    .gate-card {
+      width: min(88vw, 340px);
+      margin-top: 40px;
+      padding: 16px 20px 20px;
+      display: flex; flex-direction: column; align-items: center; gap: 8px;
+      background: radial-gradient(circle at 50% 0%, var(--violet-2) 0%, var(--violet-deep) 50%, var(--night) 100%);
+      border: 5px solid var(--gold);
+      border-radius: 18px;
+      box-shadow: 0 30px 70px rgba(0,0,0,0.6), 0 0 40px rgba(170,2,229,.55);
+    }
+    .gate-dog { width: 100px; margin-top: -70px; filter: drop-shadow(0 0 16px rgba(170,2,229,.8)); }
+    .gate-card label { font-weight: 800; font-size: 14px; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); text-shadow: 0 2px 0 var(--ink); }
+    #player-name {
+      width: 100%; padding: 12px 14px;
+      font-family: var(--ff-body); font-size: 18px; font-weight: 700; text-align: center;
+      color: #fff; background: rgba(17,7,32,.9);
+      border: 3px solid var(--gold); border-radius: 12px; outline: none;
+    }
+    #player-name::placeholder { color: rgba(237,233,237,.45); }
+    #player-error { display: none; font-weight: 700; font-size: 13px; color: #fff; background: #b0124f; padding: 4px 12px; border-radius: 8px; }
+    .btn-gate {
+      width: 100%; margin-top: 4px; padding: 12px;
+      font-family: var(--ff-body); font-size: 20px; font-weight: 800; font-style: italic;
+      color: #fff; text-shadow: 0 2px 0 var(--ink);
+      background: linear-gradient(180deg, var(--violet), var(--violet-deep));
+      border: 3px solid var(--gold); border-radius: 12px; cursor: pointer;
+      box-shadow: 0 0 18px rgba(170,2,229,.6);
+    }
+    .btn-gate:active { transform: scale(.96); }
+
+    /* Confeti */
+    #confetti { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 2147483647; }
+    .confetti-piece {
+      position: absolute;
+      top: -10vh;
+      left: 0;
+      width: 10px;
+      height: 10px;
+      background: var(--gold);
+      border-radius: 2px;
+      will-change: top, left, transform, opacity;
+      animation:
+        fall var(--t, 3s) linear var(--delay, 0s) forwards,
+        sway var(--tsway, 2s) ease-in-out var(--delay, 0s) infinite alternate,
+        spin var(--tspin, 1.6s) linear var(--delay, 0s) infinite;
+      opacity: .95;
+    }
+    @keyframes fall { to { top: 110vh; opacity: 0; } }
+    @keyframes sway {
+      from { left: calc(var(--x, 50) * 1vw - var(--amp, 3vw)); }
+      to { left: calc(var(--x, 50) * 1vw + var(--amp, 3vw)); }
+    }
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(720deg); } }
+
+    @media (prefers-reduced-motion: reduce) {
+      #logo, .header-section, .game-wrapper, .modal-dog, .modal-content {
+        animation: none !important;
+        transition: none !important;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header-section { margin-bottom: 18px; }
+      .mobile-controls { display: grid; }
+      .keys { display: none; }
+      .instructions { padding: 15px; }
+    }
+
+    @media (max-width: 480px) {
+      .container { padding: 14px; }
+      .canvas-container { border-radius: 18px; padding: 10px; }
+      .modal-content { padding: 16px 18px 20px; }
+    }
+  </style>
+</head>
+<body>
+  <!-- Pantalla de carga -->
+  <div id="preloader" aria-hidden="true">
+    <img src="assets/logo-ganamos.png" id="logo" alt="GANAMOS" onerror="this.style.display='none'">
+    <div class="loading-progress">
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="progressBar"></div>
+      </div>
+      <div class="progress-text" id="progressText">0%</div>
+    </div>
+  </div>
+
+  <!-- Juego -->
+  <div class="container">
+    <div class="header-section" role="banner">
+      <img class="brand-top" src="assets/logo-ganamos-texto.png" alt="GANAMOS">
+      <div class="event-badge">Premio exclusivo</div>
+      <h1 class="chrome-text">Laberinto del Tesoro</h1>
+      <p class="subtitle">Llevá al perrito hasta el trofeo y llevate el <b>bono del 150%</b>. Tenés una sola oportunidad por día.</p>
+    </div>
+
+    <div class="game-wrapper">
+      <div class="canvas-container">
+        <canvas id="mazeCanvas" width="450" height="450"></canvas>
+      </div>
+
+      <div class="mobile-controls">
+        <button class="control-btn up" id="btnUp" aria-label="Mover hacia arriba">↑</button>
+        <button class="control-btn left" id="btnLeft" aria-label="Mover hacia la izquierda">←</button>
+        <button class="control-btn down" id="btnDown" aria-label="Mover hacia abajo">↓</button>
+        <button class="control-btn right" id="btnRight" aria-label="Mover hacia la derecha">→</button>
+      </div>
+
+      <div class="instructions">
+        <h3>¿Cómo se juega?</h3>
+        <p>En la compu, movete con las flechas del teclado.</p>
+        <p>En el celu, tocá el laberinto hacia el lado donde querés ir o usá los botones.</p>
+        <p>Llegá al trofeo dorado y reclamá tu bono del 150%.</p>
+        <p><strong>¡Tenés una sola oportunidad por día! El juego termina cuando llegás al premio.</strong></p>
+        <div class="keys">
+          <div class="key">↑ W</div>
+          <div class="key">← A</div>
+          <div class="key">↓ S</div>
+          <div class="key">→ D</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Usuario -->
+  <div id="player-gate" class="hidden">
+    <div class="gate-card">
+      <img class="gate-dog" src="assets/perrito.png" alt="" draggable="false">
+      <label for="player-name">Tu usuario de Ganamos</label>
+      <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Escribí tu usuario">
+      <div id="player-error">Poné tu usuario para jugar</div>
+      <button id="player-ok" class="btn-gate">¡DALE, A JUGAR!</button>
+    </div>
+  </div>
+
+  <!-- Cartel de premio -->
+  <div class="result-modal" id="resultModal" aria-modal="true" role="dialog">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <img class="modal-dog" src="assets/perrito.png" alt="" draggable="false">
+      <h2 class="modal-title chrome-text" id="modalTitle">¡Ganaste!</h2>
+      <div class="prize-text gold-text">BONO DEL 150%</div>
+      <p class="prize-description">Llegaste a la meta. Reclamá tu premio en Ganamos.</p>
+      <div class="prize-ticket">
+        <div><span>Usuario</span><b id="ticketUser">-</b></div>
+        <div><span>Fecha</span><b id="ticketDate">-</b></div>
+        <div><span>Hora</span><b id="ticketTime">-</b></div>
+        <div><span>Juego</span><b>Laberinto</b></div>
+      </div>
+      <button class="modal-button" id="claimBtn">
+        <span>RECLAMAR PREMIO 📸</span>
+        <small>Sacale captura y mandala acá</small>
+      </button>
+      <p class="prize-note">Volvé mañana por otro laberinto 🐶</p>
+    </div>
+  </div>
+
+  <div id="confetti"></div>
+
+  <script>
+    /* Guarda la jugada en este navegador */
+    const STORAGE_KEY = 'ganamosLaberintoJugada';
+    const NAME_KEY = 'ganamosLaberintoUsuario';
+    const CLAIM_URL = 'https://www.ganamos.latino/';
+    const TZ_AR = 'America/Argentina/Buenos_Aires';
+
+    function storeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+    function storeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+
+    // Día en hora de Argentina (AAAA-MM-DD)
+    function getTodayKey() {
+      return new Date().toLocaleDateString('en-CA', { timeZone: TZ_AR });
+    }
+    function fechaAR(iso) {
+      return new Date(iso).toLocaleDateString('es-AR', { timeZone: TZ_AR, day: '2-digit', month: '2-digit', year: 'numeric' });
+    }
+    function horaAR(iso) {
+      return new Date(iso).toLocaleTimeString('es-AR', { timeZone: TZ_AR, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }) + ' hs';
+    }
+
+    /* Pantalla de carga */
+    window.addEventListener('load', function() {
+      let p = 0;
+      const i = setInterval(() => {
+        p += Math.random() * 15 + 5;
+        if (p >= 100) {
+          p = 100;
+          clearInterval(i);
+          setTimeout(() => {
+            document.getElementById('preloader').classList.add('hidden');
+            askNameIfNeeded();
+          }, 300);
+        }
+        document.getElementById('progressBar').style.width = p + '%';
+        document.getElementById('progressText').textContent = Math.floor(p) + '%';
+      }, 100);
+    });
+
+    const canvas = document.getElementById('mazeCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const CELL_SIZE = 30;
+    const MAZE_SIZE = 15;
+
+    // Colores Ganamos
+    const WALL_COLOR   = '#4D1A87';
+    const WALL_BORDER  = '#AA02E5';
+    const WALL_TOP     = '#E5B94E';
+    const PATH_COLOR   = '#110720';
+
+    const dogImg = new Image();
+    dogImg.src = 'assets/perrito.png';
+    dogImg.onload = () => draw();
+
+    let player = { x: 1, y: 1 };
+    let prize  = { x: 13, y: 13 };
+    let gameWon = false;
+    let canPlay = false;      // se habilita después de poner el usuario
+    let claimedAt = null;
+    let playerName = '';
+
+    let maze = [];
+
+    function generateMaze() {
+      maze = Array.from({ length: MAZE_SIZE }, () => Array(MAZE_SIZE).fill(1));
+      const stack = [{ x: 1, y: 1 }];
+      maze[1][1] = 0;
+
+      while (stack.length) {
+        const current = stack[stack.length - 1];
+        const directions = [
+          { dx: 0, dy: -2 }, { dx: 2, dy: 0 },
+          { dx: 0, dy: 2 }, { dx: -2, dy: 0 }
+        ].sort(() => Math.random() - .5);
+        const next = directions
+          .map(({ dx, dy }) => ({ x: current.x + dx, y: current.y + dy, dx, dy }))
+          .find(({ x, y }) => x > 0 && x < MAZE_SIZE - 1 && y > 0 && y < MAZE_SIZE - 1 && maze[y][x] === 1);
+
+        if (!next) { stack.pop(); continue; }
+
+        maze[current.y + next.dy / 2][current.x + next.dx / 2] = 0;
+        maze[next.y][next.x] = 0;
+        stack.push({ x: next.x, y: next.y });
+      }
+
+      prize = findFarthestCell(1, 1);
+    }
+
+    function findFarthestCell(startX, startY) {
+      const queue = [{ x: startX, y: startY, distance: 0 }];
+      const visited = new Set([`${startX},${startY}`]);
+      let farthest = queue[0];
+
+      for (let index = 0; index < queue.length; index++) {
+        const current = queue[index];
+        if (current.distance > farthest.distance) farthest = current;
+
+        for (const { dx, dy } of [{dx:0,dy:-1},{dx:1,dy:0},{dx:0,dy:1},{dx:-1,dy:0}]) {
+          const x = current.x + dx;
+          const y = current.y + dy;
+          const key = `${x},${y}`;
+          if (x >= 0 && x < MAZE_SIZE && y >= 0 && y < MAZE_SIZE && maze[y][x] === 0 && !visited.has(key)) {
+            visited.add(key);
+            queue.push({ x, y, distance: current.distance + 1 });
+          }
+        }
+      }
+      return { x: farthest.x, y: farthest.y };
+    }
+
+    function drawMaze() {
+      for (let y = 0; y < MAZE_SIZE; y++) {
+        for (let x = 0; x < MAZE_SIZE; x++) {
+          const px = x * CELL_SIZE, py = y * CELL_SIZE;
+          if (maze[y][x] === 1) {
+            ctx.fillStyle = WALL_COLOR;
+            ctx.fillRect(px, py, CELL_SIZE, CELL_SIZE);
+            ctx.strokeStyle = WALL_BORDER;
+            ctx.lineWidth = 2;
+            ctx.strokeRect(px + 1, py + 1, CELL_SIZE - 2, CELL_SIZE - 2);
+            // brillo dorado arriba de cada bloque
+            ctx.fillStyle = WALL_TOP;
+            ctx.globalAlpha = .35;
+            ctx.fillRect(px + 3, py + 3, CELL_SIZE - 6, 3);
+            ctx.globalAlpha = 1;
+          } else {
+            ctx.fillStyle = PATH_COLOR;
+            ctx.fillRect(px, py, CELL_SIZE, CELL_SIZE);
+          }
+        }
+      }
+    }
+
+    function drawPlayer() {
+      const cx = player.x * CELL_SIZE + CELL_SIZE / 2;
+      const cy = player.y * CELL_SIZE + CELL_SIZE / 2;
+      ctx.save();
+      // aro dorado para que se vea bien
+      const glow = ctx.createRadialGradient(cx, cy, 2, cx, cy, CELL_SIZE * 0.62);
+      glow.addColorStop(0, 'rgba(255,233,168,0.95)');
+      glow.addColorStop(0.55, 'rgba(229,185,78,0.65)');
+      glow.addColorStop(1, 'rgba(170,2,229,0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(cx, cy, CELL_SIZE * 0.62, 0, Math.PI * 2);
+      ctx.fill();
+      const disc = ctx.createLinearGradient(cx, cy - CELL_SIZE / 2, cx, cy + CELL_SIZE / 2);
+      disc.addColorStop(0, '#fff6d6');
+      disc.addColorStop(0.6, '#E5B94E');
+      disc.addColorStop(1, '#a8781c');
+      ctx.fillStyle = disc;
+      ctx.beginPath();
+      ctx.arc(cx, cy, CELL_SIZE * 0.46, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.lineWidth = 2;
+      ctx.strokeStyle = '#ffffff';
+      ctx.stroke();
+      ctx.shadowColor = 'rgba(0,0,0,0.6)';
+      ctx.shadowBlur = 6;
+      if (dogImg.complete && dogImg.naturalWidth) {
+        const h = CELL_SIZE * 1.05;
+        const w = h * dogImg.naturalWidth / dogImg.naturalHeight;
+        ctx.drawImage(dogImg, cx - w / 2, cy - h / 2 - 1, w, h);
+      } else {
+        ctx.fillStyle = '#AA02E5';
+        ctx.beginPath();
+        ctx.arc(cx, cy, CELL_SIZE / 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    function drawPrize() {
+      const centerX = prize.x * CELL_SIZE + CELL_SIZE / 2;
+      const centerY = prize.y * CELL_SIZE + CELL_SIZE / 2;
+      ctx.save();
+      ctx.shadowColor = 'rgba(229,185,78,0.95)';
+      ctx.shadowBlur = 20;
+      ctx.font = '22px Arial';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('🏆', centerX, centerY + 1);
+      ctx.restore();
+    }
+
+    function draw() {
+      if (!maze.length) return;
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawMaze();
+      if (!(gameWon && player.x === prize.x && player.y === prize.y)) drawPrize();
+      drawPlayer();
+    }
+
+    function markAsPlayed() {
+      if (!claimedAt) claimedAt = new Date().toISOString();
+      storeSet(STORAGE_KEY, JSON.stringify({ day: getTodayKey(), claimedAt, name: playerName }));
+      gameWon = true;
+      fillTicket();
+    }
+
+    function fillTicket() {
+      document.getElementById('ticketUser').textContent = playerName || '-';
+      if (claimedAt) {
+        document.getElementById('ticketDate').textContent = fechaAR(claimedAt);
+        document.getElementById('ticketTime').textContent = horaAR(claimedAt);
+      }
+    }
+
+    function movePlayer(dx, dy) {
+      if (gameWon || !canPlay) return;
+
+      const newX = player.x + dx;
+      const newY = player.y + dy;
+
+      if (newX >= 0 && newX < MAZE_SIZE && newY >= 0 && newY < MAZE_SIZE && maze[newY][newX] === 0) {
+        player.x = newX;
+        player.y = newY;
+
+        if (player.x === prize.x && player.y === prize.y) {
+          markAsPlayed();
+          showWinModal();
+        }
+        draw();
+      }
+    }
+
+    function showWinModal() {
+      lanzarConfetti();
+      document.getElementById('resultModal').classList.add('show');
+    }
+
+    function lanzarConfetti() {
+      const confettiLayer = document.getElementById('confetti');
+      confettiLayer.innerHTML = '';
+      const colors = ['#AA02E5', '#E5B94E', '#ffe9a8', '#4D1A87', '#EDE9ED'];
+      const total = 100;
+
+      for (let i = 0; i < total; i++) {
+        const c = document.createElement('div');
+        c.className = 'confetti-piece';
+        const size = (Math.random() * 8 + 6);
+        c.style.setProperty('--x', Math.random() * 100);
+        c.style.setProperty('--amp', (Math.random() * 5 + 2) + 'vw');
+        c.style.setProperty('--t', (Math.random() * 2 + 3) + 's');
+        c.style.setProperty('--tsway', (Math.random() * 1 + 1.5) + 's');
+        c.style.setProperty('--tspin', (Math.random() * 1 + 1) + 's');
+        c.style.setProperty('--delay', (Math.random() * 0.5) + 's');
+        c.style.width = size + 'px';
+        c.style.height = size + 'px';
+        c.style.background = colors[Math.floor(Math.random() * colors.length)];
+        confettiLayer.appendChild(c);
+        setTimeout(() => c.remove(), 6000);
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.target && e.target.id === 'player-name') return;
+      switch (e.key) {
+        case 'ArrowUp': case 'w': case 'W': e.preventDefault(); movePlayer(0, -1); break;
+        case 'ArrowDown': case 's': case 'S': e.preventDefault(); movePlayer(0, 1); break;
+        case 'ArrowLeft': case 'a': case 'A': e.preventDefault(); movePlayer(-1, 0); break;
+        case 'ArrowRight': case 'd': case 'D': e.preventDefault(); movePlayer(1, 0); break;
+      }
+    });
+
+    document.getElementById('btnUp').addEventListener('click', () => movePlayer(0, -1));
+    document.getElementById('btnDown').addEventListener('click', () => movePlayer(0, 1));
+    document.getElementById('btnLeft').addEventListener('click', () => movePlayer(-1, 0));
+    document.getElementById('btnRight').addEventListener('click', () => movePlayer(1, 0));
+
+    /* En pantallas táctiles, el toque mueve al perrito hacia ese lado */
+    canvas.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'mouse' || gameWon) return;
+      e.preventDefault();
+
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+      const touchX = (e.clientX - rect.left) * scaleX;
+      const touchY = (e.clientY - rect.top) * scaleY;
+      const dx = touchX - (player.x * CELL_SIZE + CELL_SIZE / 2);
+      const dy = touchY - (player.y * CELL_SIZE + CELL_SIZE / 2);
+
+      if (Math.abs(dx) > Math.abs(dy)) movePlayer(dx > 0 ? 1 : -1, 0);
+      else movePlayer(0, dy > 0 ? 1 : -1);
+    });
+
+    // Cerrar el cartel (se puede volver a abrir tocando el laberinto)
+    document.getElementById('closeModal').addEventListener('click', () => {
+      document.getElementById('resultModal').classList.remove('show');
+    });
+    canvas.addEventListener('click', () => {
+      if (gameWon) document.getElementById('resultModal').classList.add('show');
+    });
+
+    document.getElementById('claimBtn').addEventListener('click', () => {
+      window.location.href = CLAIM_URL;
+    });
+
+    /* Pedir el usuario */
+    function askNameIfNeeded() {
+      if (gameWon) return;
+      const gate = document.getElementById('player-gate');
+      const input = document.getElementById('player-name');
+      const saved = storeGet(NAME_KEY);
+      if (saved) input.value = saved;
+      gate.classList.remove('hidden');
+      setTimeout(() => input.focus(), 100);
+    }
+
+    function confirmName() {
+      const input = document.getElementById('player-name');
+      const name = input.value.trim();
+      if (!name) {
+        document.getElementById('player-error').style.display = 'block';
+        input.focus();
+        return;
+      }
+      playerName = name;
+      storeSet(NAME_KEY, name);
+      document.getElementById('player-gate').classList.add('hidden');
+      canPlay = true;
+    }
+    document.getElementById('player-ok').addEventListener('click', confirmName);
+    document.getElementById('player-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmName(); });
+    document.getElementById('player-name').addEventListener('input', () => {
+      document.getElementById('player-error').style.display = 'none';
+    });
+
+    function initGame() {
+      let playData = null;
+      try { playData = JSON.parse(storeGet(STORAGE_KEY)); } catch (_) { playData = null; }
+
+      generateMaze();
+
+      if (playData && playData.day === getTodayKey()) {
+        // Ya jugó hoy: muestra su premio con los datos guardados
+        gameWon = true;
+        claimedAt = playData.claimedAt;
+        playerName = playData.name || '';
+        player.x = prize.x;
+        player.y = prize.y;
+        document.getElementById('modalTitle').textContent = 'Ya jugaste hoy';
+        fillTicket();
+        draw();
+        setTimeout(() => document.getElementById('resultModal').classList.add('show'), 200);
+      } else {
+        gameWon = false;
+        player = { x: 1, y: 1 };
+        draw();
+      }
+    }
+
+    initGame();
+  </script>
+</body>
+</html>

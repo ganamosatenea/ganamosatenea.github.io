@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GANAMOS - Tatetí de la Suerte</title>
+
+  <!-- Fuente Ganamos -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,500;0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Background layers (filled by JS) -->
+  <div id="bgTridents" class="bg-layer" aria-hidden="true"></div>
+  <div id="bgEmojis" class="bg-layer" aria-hidden="true"></div>
+
+  <main class="container" id="app">
+    <h1 class="title">⭕ TATETÍ DE LA SUERTE ❌</h1>
+    <p class="subtitle">Veamos qué bono conseguís hoy 🏃‍♂️💨</p>
+
+    <section class="scoreboard">
+      <div class="score-item">
+        <strong>Tus victorias</strong>
+        <span id="playerWins">0 / 3</span>
+        <small id="playerBonusPercent">Bono: 0%</small>
+      </div>
+      <div class="score-item">
+        <strong>Victorias NEXUS</strong>
+        <span id="cpuWins">0 / 3</span>
+        <small id="cpuBonusPercent">Bono: 0%</small>
+      </div>
+      <div class="score-item">
+        <strong>Te quedan</strong>
+        <span id="playsLeft">3</span>
+      </div>
+    </section>
+
+    <section class="board-area">
+      <div id="message" class="message">Tocá "¡Arrancar!" para empezar la serie</div>
+
+      <div id="board" class="board" aria-label="Tablero de tatetí" role="grid">
+        <button class="cell" data-index="0" aria-label="Casilla 0"></button>
+        <button class="cell" data-index="1" aria-label="Casilla 1"></button>
+        <button class="cell" data-index="2" aria-label="Casilla 2"></button>
+        <button class="cell" data-index="3" aria-label="Casilla 3"></button>
+        <button class="cell" data-index="4" aria-label="Casilla 4"></button>
+        <button class="cell" data-index="5" aria-label="Casilla 5"></button>
+        <button class="cell" data-index="6" aria-label="Casilla 6"></button>
+        <button class="cell" data-index="7" aria-label="Casilla 7"></button>
+        <button class="cell" data-index="8" aria-label="Casilla 8"></button>
+      </div>
+
+      <!-- Board logo: fixed under the board -->
+      <img id="boardLogo" class="board-logo" src="images/logo.png" alt="GANAMOS" aria-hidden="true">
+    </section>
+  </main>
+
+  <!-- INTRO overlay (shows logo + loading bar) -->
+  <div id="introOverlay" class="intro-overlay" role="dialog" aria-modal="true" aria-label="Presentación">
+    <div class="intro-card">
+      <img id="introLogo" src="images/logo2.png" alt="GANAMOS" />
+      <div class="loading-bar-outer" aria-hidden="true"><div id="loadingBar" class="loading-bar"></div></div>
+      <div class="loading-text" id="loadingText" aria-hidden="true">Cargando el juego... 0%</div>
+    </div>
+  </div>
+
+  <!-- Banner displayed AFTER intro completes; user must click to start -->
+  <div id="opponentBanner" class="overlay hidden" role="dialog" aria-modal="true" aria-label="Cartel iniciar serie">
+    <div class="overlay-card" role="region" aria-label="Oponente y comenzar">
+      <img class="banner-dog" src="images/perrito.png" alt="" draggable="false">
+      <div class="opponent-text">HOY JUGÁS CONTRA NEXUS 🤖</div>
+      <p class="opponent-sub">Ganale la mayor cantidad de partidas de 3 y llevate tu bono</p>
+      <label for="player-name" class="player-label">Tu usuario de Ganamos</label>
+      <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Escribí tu usuario" />
+      <div id="player-error">Poné tu usuario para jugar</div>
+      <button id="startBtn" class="banner-start">¡ARRANCAR!</button>
+    </div>
+  </div>
+
+  <!-- Modal / Result panel (hidden until series is finished) -->
+  <div id="resultModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-content">
+      <img class="modal-dog" src="images/perrito.png" alt="" draggable="false">
+      <h2 id="modalTitle">Resultado final</h2>
+      <p class="modal-label">EL BONO QUE GANASTE ES:</p>
+      <div id="modalPercent" class="modal-percent">0%</div>
+      <p id="modalMessage" class="modal-subtext"></p>
+      <div class="modal-actions">
+        <button id="modalClose" class="primary">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+ <script src="config.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

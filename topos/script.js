@@ -58,11 +58,19 @@ let countDownTimerId = null;
 let toastTimeout = null;
 let isPlaying = false;
 
+// ================= DIFICULTAD (cambiá estos números para ajustarla) =================
+const TOPOS_PARA = { b50: 3, b100: 6, b150: 11, b200: 16 };  // topos para cada bono
+const TOPO_VISIBLE_MIN = 650;    // ms que el topo queda afuera (mínimo)
+const TOPO_VISIBLE_MAX = 1000;   // ms que el topo queda afuera (máximo)
+const PAUSA_SI_ESCAPA = 300;     // ms hasta el próximo topo si se escapó
+const PAUSA_SI_ACIERTA = 250;    // ms hasta el próximo topo si le pegaste
+// =====================================================================================
+
 const bonusMilestones = [
-    { target: 3, percent: 50, text: '¡Bono de 50%!' },
-    { target: 6, percent: 100, text: '¡Bono de 100%!' },
-    { target: 9, percent: 150, text: '¡Bono de 150%!' },
-    { target: 12, percent: 200, text: '¡Bono de 200%!' }
+    { target: TOPOS_PARA.b50, percent: 50, text: '¡Bono de 50%!' },
+    { target: TOPOS_PARA.b100, percent: 100, text: '¡Bono de 100%!' },
+    { target: TOPOS_PARA.b150, percent: 150, text: '¡Bono de 150%!' },
+    { target: TOPOS_PARA.b200, percent: 200, text: '¡Bono de 200%!' }
 ];
 let currentBonusIndex = 0;
 
@@ -86,14 +94,14 @@ function popUpMole() {
     activeHole = hole;
     hole.classList.add('mole');
 
-    const displayTime = getRandomTime(1200, 2000);
+    const displayTime = getRandomTime(TOPO_VISIBLE_MIN, TOPO_VISIBLE_MAX);
 
     moleTimeout = setTimeout(() => {
         hole.classList.remove('mole');
         activeHole = null;
 
         if (isPlaying) {
-            gameTimeout = setTimeout(popUpMole, 400);
+            gameTimeout = setTimeout(popUpMole, PAUSA_SI_ESCAPA);
         }
     }, displayTime);
 }
@@ -109,10 +117,10 @@ function showBonusNotice(message) {
 }
 
 function getAchievedBonusPercentage() {
-    if (score >= 12) return 200;
-    if (score >= 9) return 150;
-    if (score >= 6) return 100;
-    if (score >= 3) return 50;
+    if (score >= TOPOS_PARA.b200) return 200;
+    if (score >= TOPOS_PARA.b150) return 150;
+    if (score >= TOPOS_PARA.b100) return 100;
+    if (score >= TOPOS_PARA.b50) return 50;
     return 0;
 }
 
@@ -139,7 +147,7 @@ holes.forEach(hole => {
             }
 
             if (isPlaying) {
-                gameTimeout = setTimeout(popUpMole, 300);
+                gameTimeout = setTimeout(popUpMole, PAUSA_SI_ACIERTA);
             }
         }
     });

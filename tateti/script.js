@@ -407,7 +407,30 @@ function onCellClick(e){ if(!running || cpuThinking) return; const idx = Number(
 function makeMove(i,s){ board[i]=s; const c=cells[i]; if(c){ c.innerHTML=`<span>${symbolToEmoji(s)}</span>`; c.classList.add('disabled'); } }
 function afterMove(){ const w = checkWinner(board); if(w){ handleEnd(w); return; } currentTurn = currentTurn==='X'?'O':'X'; if(running && currentTurn===cpuSymbol) doCpuTurn(); }
 function doCpuTurn(){ cpuThinking=true; message(`${cpuName} está pensando...`); setTimeout(()=>{ const m = cpuVeryEasyMove(); if(m!==undefined && m!==null) makeMove(m,cpuSymbol); cpuThinking=false; afterMove(); }, 420); }
-function cpuVeryEasyMove(){ const blockProb=0.30, heurProb=0.05; const block=findWinningMove(board, playerSymbol); if(block!==null && Math.random()<blockProb) return block; if(Math.random()<heurProb){ if(board[4]===null) return 4; const corners=[0,2,6,8].filter(i=>board[i]===null); if(corners.length) return corners[Math.floor(Math.random()*corners.length)]; const sides=[1,3,5,7].filter(i=>board[i]===null); if(sides.length) return sides[Math.floor(Math.random()*sides.length)]; } return cpuRandomMove(); }
+// ================= DIFICULTAD DE NEXUS (de 0 a 1: más alto = más difícil) =================
+// Una fila por partida: la 1ª es fácil (casi todos ganan el 100%), la 3ª es difícil (el 200% es raro)
+//   gana     = probabilidad de que NEXUS complete su línea cuando puede
+//   bloquea  = probabilidad de que NEXUS te tape una línea a punto de cerrarse
+//   estrategia = probabilidad de que juegue centro/esquinas en vez de al azar
+const NEXUS_NIVELES = [
+  { gana: 0.50, bloquea: 0.20, estrategia: 0.05 },  // partida 1
+  { gana: 0.90, bloquea: 0.60, estrategia: 0.40 },  // partida 2
+  { gana: 0.95, bloquea: 0.90, estrategia: 0.80 }   // partida 3
+];
+// ==========================================================================================
+function cpuVeryEasyMove(){
+  const nivel = NEXUS_NIVELES[Math.min(state.plays, NEXUS_NIVELES.length - 1)];
+  const win = findWinningMove(board, cpuSymbol);
+  if(win !== null && Math.random() < nivel.gana) return win;
+  const block = findWinningMove(board, playerSymbol);
+  if(block !== null && Math.random() < nivel.bloquea) return block;
+  if(Math.random() < nivel.estrategia){
+    if(board[4] === null) return 4;
+    const corners = [0,2,6,8].filter(i => board[i] === null);
+    if(corners.length) return corners[Math.floor(Math.random()*corners.length)];
+  }
+  return cpuRandomMove();
+}
 function cpuRandomMove(){ const avail = availableMoves(board); if(avail.length===0) return null; return avail[Math.floor(Math.random()*avail.length)]; }
 function availableMoves(b){ return b.map((v,i)=> v===null?i:null).filter(v=>v!==null); }
 function findWinningMove(b,sym){ for(const i of availableMoves(b)){ b[i]=sym; const w=checkWinner(b); b[i]=null; if(w===sym) return i; } return null; }

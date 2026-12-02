@@ -184,7 +184,8 @@
       }
     } catch(e){}
     const pool = (typeof prizes !== 'undefined' && Array.isArray(prizes) && prizes.length>0) ? prizes : [{label:'100%'},{label:'150%'},{label:'200%'}];
-    const assigned = sampleWeightedNoReplace(pool, count);
+    // Cada estrella sortea su premio por separado según su probabilidad (weight en config.js)
+    const assigned = Array.from({ length: count }, () => weightedRandom(pool));
     const payload = { date: todayKey(), assignments: assigned };
     storeSet(ASSIGN_KEY, JSON.stringify(payload));
     return assigned;

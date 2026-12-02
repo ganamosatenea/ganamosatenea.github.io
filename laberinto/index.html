@@ -289,6 +289,26 @@
       color: #fff;
     }
 
+    /* Reloj */
+    .maze-timer {
+      display: inline-block;
+      margin: 0 0 10px;
+      padding: 6px 18px;
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: #fff;
+      background: rgba(17,7,32,.8);
+      border: 3px solid var(--gold);
+      border-radius: 999px;
+      box-shadow: 0 0 16px rgba(170,2,229,.45);
+    }
+    .maze-timer.low { color: #ffd1e0; border-color: #ff4d8d; animation: pulseT .6s ease-in-out infinite alternate; }
+    @keyframes pulseT { from { transform: scale(1); } to { transform: scale(1.08); } }
+    .maze-timer b { color: var(--gold); }
+    .maze-timer.over { font-size: 1rem; border-color: #c9b6dd; }
+    .modal-content.lost { border-color: #8d72ab; }
+    .modal-content.lost .prize-text { background: none; -webkit-text-fill-color: #c9b6dd; filter: drop-shadow(0 2px 0 var(--ink)); }
+
     /* Cartel de premio */
     .result-modal {
       position: fixed;
@@ -518,12 +538,13 @@
       <img class="brand-top" src="assets/logo-ganamos-texto.png" alt="GANAMOS">
       <div class="event-badge">Premio exclusivo</div>
       <h1 class="chrome-text">Laberinto del Tesoro</h1>
-      <p class="subtitle">Llevá al perrito hasta el trofeo y llevate el <b>bono del 150%</b>. Tenés una sola oportunidad por día.</p>
+      <p class="subtitle">Llevá al perrito hasta el trofeo. Si llegás <b>en menos de 60 segundos</b> te llevás el <b>150%</b>; si tardás más, igual ganás el <b>100%</b>.</p>
     </div>
 
     <div class="game-wrapper">
+      <div class="maze-timer" id="mazeTimer">⏱️ <span id="timerValue">60</span> s · <b>150%</b></div>
       <div class="canvas-container">
-        <canvas id="mazeCanvas" width="450" height="450"></canvas>
+        <canvas id="mazeCanvas" width="462" height="462"></canvas>
       </div>
 
       <div class="mobile-controls">
@@ -538,7 +559,7 @@
         <p>En la compu, movete con las flechas del teclado.</p>
         <p>En el celu, tocá el laberinto hacia el lado donde querés ir o usá los botones.</p>
         <p>Llegá al trofeo dorado y reclamá tu bono del 150%.</p>
-        <p><strong>¡Tenés una sola oportunidad por día! El juego termina cuando llegás al premio.</strong></p>
+        <p><strong>Llegá en menos de 60 segundos por el 150%, o después por el 100%. Una sola oportunidad por día: el reloj arranca cuando ponés tu usuario.</strong></p>
         <div class="keys">
           <div class="key">↑ W</div>
           <div class="key">← A</div>
@@ -566,8 +587,8 @@
       <span class="close" id="closeModal">&times;</span>
       <img class="modal-dog" src="assets/perrito.png" alt="" draggable="false">
       <h2 class="modal-title chrome-text" id="modalTitle">¡Ganaste!</h2>
-      <div class="prize-text gold-text">BONO DEL 150%</div>
-      <p class="prize-description">Llegaste a la meta. Reclamá tu premio en Ganamos.</p>
+      <div class="prize-text gold-text" id="prizeText">BONO DEL 150%</div>
+      <p class="prize-description" id="prizeDesc">Llegaste a la meta. Reclamá tu premio en Ganamos.</p>
       <div class="prize-ticket">
         <div><span>Usuario</span><b id="ticketUser">-</b></div>
         <div><span>Fecha</span><b id="ticketDate">-</b></div>
@@ -626,8 +647,11 @@
     const canvas = document.getElementById('mazeCanvas');
     const ctx = canvas.getContext('2d');
 
-    const CELL_SIZE = 30;
-    const MAZE_SIZE = 15;
+    // ================= DIFICULTAD (cambiá estos números para ajustarla) =================
+    const MAZE_SIZE = 21;      // casillas por lado (número impar: 15 fácil, 21 medio, 25 difícil)
+    const TIME_LIMIT = 60;     // segundos para ganar el 150% (si tarda más, gana el 100%)
+    // =====================================================================================
+    const CELL_SIZE = 22;
 
     // Colores Ganamos
     const WALL_COLOR   = '#4D1A87';
@@ -780,9 +804,65 @@
 
     function markAsPlayed() {
       if (!claimedAt) claimedAt = new Date().toISOString();
-      storeSet(STORAGE_KEY, JSON.stringify({ day: getTodayKey(), claimedAt, name: playerName }));
+      const bonus = currentBonus();
+      storeSet(STORAGE_KEY, JSON.stringify({ day: getTodayKey(), claimedAt, name: playerName, startedAt, done: true, won: true, bonus }));
       gameWon = true;
+      stopTimer();
+      setPrize(bonus);
       fillTicket();
+    }
+
+    /* ---------- Reloj ---------- */
+    let startedAt = null;
+    let timerId = null;
+    function secondsLeft() {
+      if (!startedAt) return TIME_LIMIT;
+      return Math.max(0, TIME_LIMIT - Math.floor((Date.now() - new Date(startedAt).getTime()) / 1000));
+    }
+    function paintTimer() {
+      const left = secondsLeft();
+      const box = document.getElementById('mazeTimer');
+      if (left > 0) {
+        box.innerHTML = '⏱️ <span id="timerValue">' + left + '</span> s · <b>150%</b>';
+      } else {
+        box.innerHTML = '⌛ Tiempo cumplido · ahora vale <b>100%</b>';
+      }
+      box.classList.toggle('low', left > 0 && left <= 10);
+      box.classList.toggle('over', left <= 0);
+      return left;
+    }
+    function startTimer() {
+      paintTimer();
+      clearInterval(timerId);
+      timerId = setInterval(() => { if (paintTimer() <= 0) stopTimer(); }, 250);
+    }
+    function currentBonus() { return secondsLeft() > 0 ? 150 : 100; }
+    function stopTimer() { clearInterval(timerId); }
+
+    // Se acabó el tiempo: sin bono
+    function timeUp() {
+      if (gameWon) return;
+      stopTimer();
+      gameWon = true;
+      canPlay = false;
+      claimedAt = new Date().toISOString();
+      storeSet(STORAGE_KEY, JSON.stringify({ day: getTodayKey(), claimedAt, name: playerName, startedAt, done: true, won: false }));
+      showLostModal('¡Se acabó el tiempo!');
+    }
+    function setPrize(bonus) {
+      document.getElementById('prizeText').textContent = 'BONO DEL ' + bonus + '%';
+      document.getElementById('prizeDesc').textContent = bonus >= 150
+        ? '¡Llegaste en menos de ' + TIME_LIMIT + ' segundos! Reclamá tu premio en Ganamos.'
+        : 'Llegaste a la meta. Reclamá tu premio en Ganamos.';
+    }
+    function showLostModal(title) {
+      document.getElementById('modalTitle').textContent = title;
+      document.getElementById('prizeText').textContent = 'SIN BONO';
+      document.getElementById('prizeDesc').textContent = 'No llegaste al trofeo a tiempo. ¡Volvé mañana y probá de nuevo!';
+      document.getElementById('claimBtn').style.display = 'none';
+      document.querySelector('.modal-content').classList.add('lost');
+      fillTicket();
+      document.getElementById('resultModal').classList.add('show');
     }
 
     function fillTicket() {
@@ -886,7 +966,7 @@
 
     /* Pedir el usuario */
     function askNameIfNeeded() {
-      if (gameWon) return;
+      if (gameWon || canPlay) return;
       const gate = document.getElementById('player-gate');
       const input = document.getElementById('player-name');
       const saved = storeGet(NAME_KEY);
@@ -906,7 +986,10 @@
       playerName = name;
       storeSet(NAME_KEY, name);
       document.getElementById('player-gate').classList.add('hidden');
+      startedAt = new Date().toISOString();
+      storeSet(STORAGE_KEY, JSON.stringify({ day: getTodayKey(), name: playerName, startedAt, done: false }));
       canPlay = true;
+      startTimer();
     }
     document.getElementById('player-ok').addEventListener('click', confirmName);
     document.getElementById('player-name').addEventListener('keydown', (e) => { if (e.key === 'Enter') confirmName(); });
@@ -920,7 +1003,23 @@
 
       generateMaze();
 
-      if (playData && playData.day === getTodayKey()) {
+      if (playData && playData.day === getTodayKey() && !playData.done && playData.startedAt) {
+        // Recargó a mitad de partida: el reloj sigue corriendo desde donde estaba
+        playerName = playData.name || '';
+        startedAt = playData.startedAt;
+        player = { x: 1, y: 1 };
+        draw();
+        canPlay = true;
+        startTimer();
+      } else if (playData && playData.day === getTodayKey() && playData.done && playData.won === false) {
+        // Ya jugó hoy y se le acabó el tiempo
+        gameWon = true;
+        claimedAt = playData.claimedAt;
+        playerName = playData.name || '';
+        draw();
+        
+        setTimeout(() => showLostModal('Ya jugaste hoy'), 200);
+      } else if (playData && playData.day === getTodayKey()) {
         // Ya jugó hoy: muestra su premio con los datos guardados
         gameWon = true;
         claimedAt = playData.claimedAt;
@@ -928,6 +1027,7 @@
         player.x = prize.x;
         player.y = prize.y;
         document.getElementById('modalTitle').textContent = 'Ya jugaste hoy';
+        setPrize(playData.bonus || 150);
         fillTicket();
         draw();
         setTimeout(() => document.getElementById('resultModal').classList.add('show'), 200);

@@ -100,15 +100,16 @@ document.addEventListener("DOMContentLoaded", () => {
   ];
 
   // --- CONFIGURACIÓN DE PROBABILIDAD (Suman 100 idealmente) ---
+  // ================= DIFICULTAD: probabilidad de cada premio (suman 100) =================
   const prizeWeights = [
-      5,   // 0. PREMIO A ELECCIÓN (5% - Difícil)
-      1,   // 1. 3000 FICHAS (1% - Casi imposible)
+      2,   // 0. PREMIO A ELECCIÓN (2%)
+      1,   // 1. 3000 FICHAS (1%)
       15,  // 2. PREMIO SORPRESA (15%)
-      20,  // 3. 100% BONO DOBLE (20%)
-      10,  // 4. 200% BONO DOBLE (10%)
-      30,  // 5. OTRO INTENTO (30% - El más común)
-      17,  // 6. 150% BONO DOBLE (17%)
-      2    // 7. 1500 FICHAS (2% - Muy difícil)
+      35,  // 3. 100% BONO DOBLE (35% - el más común)
+      3,   // 4. 200% BONO DOBLE (3% - difícil)
+      30,  // 5. OTRO INTENTO (30%)
+      12,  // 6. 150% BONO DOBLE (12%)
+      2    // 7. 1500 FICHAS (2%)
   ];
   // -----------------------------------------------------------
 

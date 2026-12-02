@@ -1,6 +1,6 @@
 // ================= DIFICULTAD (cambiá estos números para ajustarla) =================
 const TOTAL_DUCKS_PER_ROUND = 20;          // perritos por partida
-const BONUS_TIERS = { b50: 5, b100: 9, b150: 13, b200: 17 };  // aciertos para cada bono
+const BONUS_TIERS = { b50: 3, b100: 6, b150: 12, b200: 17 };  // aciertos para cada bono
 const CROSS_TIME_MIN = 1.8;                // segundos que tarda en cruzar (el más rápido)
 const CROSS_TIME_MAX = 3.2;                // segundos que tarda en cruzar (el más lento)
 const SPAWN_GAP_MIN = 500;                 // ms entre perritos (mínimo)

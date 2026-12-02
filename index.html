@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GANAMOS - Juegos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --violet:#AA02E5; --violet-2:#A619E1; --violet-deep:#4D1A87; --violet-darker:#2a0a52;
+      --night:#110720; --gold:#E5B94E; --gold-light:#ffe9a8; --gold-dark:#8a6417;
+      --chrome:#EDE9ED; --ink:#16032b;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0; min-height:100vh; padding:24px 16px 40px;
+      font-family:'Open Sans', system-ui, sans-serif; color:#fff; text-align:center;
+      background-color:var(--night);
+      background-image:
+        radial-gradient(circle at center, rgba(0,0,0,0) 0%, rgba(8,2,16,.6) 100%),
+        url('ruleta/fondo-nuevo.png');
+      background-size:cover; background-position:center; background-attachment:fixed;
+    }
+    .dog{ width:120px; height:auto; display:block; margin:0 auto -6px; filter:drop-shadow(0 0 18px rgba(170,2,229,.8)); }
+    .logo{ width:min(320px, 80vw); height:auto; display:block; margin:0 auto 6px;
+      filter:drop-shadow(0 3px 0 rgba(0,0,0,.6)) drop-shadow(0 0 14px rgba(170,2,229,.6)); }
+    h1{
+      margin:6px 0 4px; font-size:clamp(26px, 7vw, 38px); font-weight:800; font-style:italic; text-transform:uppercase;
+      background:linear-gradient(to bottom, #fff, var(--chrome) 45%, #b9a9c9 55%, #fff);
+      -webkit-background-clip:text; background-clip:text; color:transparent;
+      filter:drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 0 14px rgba(170,2,229,.6));
+    }
+    .sub{ margin:0 0 22px; color:var(--gold); font-weight:800; letter-spacing:1px; text-transform:uppercase; font-size:14px; text-shadow:0 2px 0 var(--ink); }
+    .grid{ display:grid; grid-template-columns:repeat(auto-fit, minmax(240px, 1fr)); gap:14px; max-width:820px; margin:0 auto; }
+    a.card{
+      display:flex; align-items:center; gap:14px; padding:16px 18px; text-decoration:none; text-align:left;
+      background:radial-gradient(circle at 0% 0%, var(--violet-2) 0%, var(--violet-deep) 55%, var(--night) 100%);
+      border:3px solid var(--gold); border-radius:18px; color:#fff;
+      box-shadow:0 10px 24px rgba(0,0,0,.5), 0 0 22px rgba(170,2,229,.45);
+      transition:transform .15s ease, box-shadow .15s ease;
+    }
+    a.card:hover{ transform:translateY(-3px); box-shadow:0 14px 30px rgba(0,0,0,.55), 0 0 30px rgba(229,185,78,.5); }
+    a.card:active{ transform:scale(.97); }
+    .icon{ font-size:38px; line-height:1; flex:none; filter:drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
+    .name{ display:block; font-size:19px; font-weight:800; font-style:italic; text-transform:uppercase; }
+    .desc{ display:block; font-size:13px; font-weight:600; color:var(--chrome); opacity:.9; line-height:1.35; }
+    .prize{ display:inline-block; margin-top:5px; font-size:12px; font-weight:800; color:var(--night);
+      background:linear-gradient(180deg, var(--gold-light), var(--gold)); padding:2px 9px; border-radius:999px; }
+    .foot{ margin-top:24px; font-size:13px; font-weight:700; color:var(--chrome); opacity:.85; }
+    .foot a{ color:var(--gold); }
+  </style>
+</head>
+<body>
+  <img class="dog" src="duckat/assets/perrito.png" alt="">
+  <img class="logo" src="duckat/assets/logo-ganamos.png" alt="GANAMOS">
+  <h1>Juegos con premio</h1>
+  <p class="sub">★ Elegí tu juego · Uno por día ★</p>
+
+  <div class="grid">
+    <a class="card" href="duckat/">
+      <span class="icon">🎯</span>
+      <span><span class="name">Tiro al blanco</span><span class="desc">Probá tu puntería con los perritos</span><span class="prize">Hasta 200%</span></span>
+    </a>
+    <a class="card" href="ruleta/">
+      <span class="icon">🎡</span>
+      <span><span class="name">Ruleta</span><span class="desc">Girá y mirá qué te toca hoy</span><span class="prize">Bonos y fichas</span></span>
+    </a>
+    <a class="card" href="estrellas/">
+      <span class="icon">⭐</span>
+      <span><span class="name">Estrellas</span><span class="desc">Elegí una estrella y descubrí tu premio</span><span class="prize">Hasta 200% + fichas</span></span>
+    </a>
+    <a class="card" href="tateti/">
+      <span class="icon">⭕</span>
+      <span><span class="name">Tatetí</span><span class="desc">Ganale a NEXUS la serie de 3</span><span class="prize">Hasta 200% + fichas</span></span>
+    </a>
+    <a class="card" href="topos/">
+      <span class="icon">🐹</span>
+      <span><span class="name">Golpeá al topo</span><span class="desc">15 segundos para pegarle a todos</span><span class="prize">Hasta 200%</span></span>
+    </a>
+    <a class="card" href="laberinto/">
+      <span class="icon">🏆</span>
+      <span><span class="name">Laberinto</span><span class="desc">Llevá al perrito hasta el trofeo</span><span class="prize">Bono 150%</span></span>
+    </a>
+  </div>
+
+  <p class="foot">Los juegos se renuevan todos los días a las 00 hs · <a href="https://www.ganamos.latino/">www.ganamos.latino</a></p>
+</body>
+</html>

@@ -1,5 +1,14 @@
-const TOTAL_DUCKS_PER_ROUND = 20;
-const WINNING_SCORE = 12;
+// ================= DIFICULTAD (cambiá estos números para ajustarla) =================
+const TOTAL_DUCKS_PER_ROUND = 20;          // perritos por partida
+const BONUS_TIERS = { b50: 5, b100: 9, b150: 13, b200: 17 };  // aciertos para cada bono
+const CROSS_TIME_MIN = 1.8;                // segundos que tarda en cruzar (el más rápido)
+const CROSS_TIME_MAX = 3.2;                // segundos que tarda en cruzar (el más lento)
+const SPAWN_GAP_MIN = 500;                 // ms entre perritos (mínimo)
+const SPAWN_GAP_MAX = 1100;                // ms entre perritos (máximo)
+const HEIGHT_MIN = 150;                    // altura más baja donde aparecen (px)
+const HEIGHT_MAX = 310;                    // altura más alta donde aparecen (px)
+// =====================================================================================
+const WINNING_SCORE = BONUS_TIERS.b200;
 
 let ducksRemaining = TOTAL_DUCKS_PER_ROUND;
 let ducksHitCount = 0;
@@ -85,10 +94,10 @@ function showBonus(text) {
 }
 
 function getResult() {
-    if (ducksHitCount >= 12) return { title: "¡GANASTE!", bonus: "BONO 200%", level: "win" };
-    if (ducksHitCount >= 9)  return { title: "¡MUY BIEN!", bonus: "BONO 150%", level: "high" };
-    if (ducksHitCount >= 6)  return { title: "BIEN", bonus: "BONO 100%", level: "mid" };
-    if (ducksHitCount >= 3)  return { title: "REGULAR", bonus: "BONO 50%", level: "low" };
+    if (ducksHitCount >= BONUS_TIERS.b200) return { title: "¡GANASTE!", bonus: "BONO 200%", level: "win" };
+    if (ducksHitCount >= BONUS_TIERS.b150) return { title: "¡MUY BIEN!", bonus: "BONO 150%", level: "high" };
+    if (ducksHitCount >= BONUS_TIERS.b100) return { title: "BIEN", bonus: "BONO 100%", level: "mid" };
+    if (ducksHitCount >= BONUS_TIERS.b50)  return { title: "REGULAR", bonus: "BONO 50%", level: "low" };
     return { title: "¡UH, CASI!", bonus: "SIN BONO", level: "none" };
 }
 
@@ -215,8 +224,10 @@ function spawnDuck() {
 
     const duckContainer = document.createElement('div');
     duckContainer.classList.add('duck-container');
-    duckContainer.style.bottom = (Math.floor(Math.random() * 40) + 160) + 'px';
-    const duration = Math.random() * 3 + 3;
+    duckContainer.style.bottom = (Math.floor(Math.random() * (HEIGHT_MAX - HEIGHT_MIN)) + HEIGHT_MIN) + 'px';
+    const duration = Math.random() * (CROSS_TIME_MAX - CROSS_TIME_MIN) + CROSS_TIME_MIN;
+    // La mitad cruza de derecha a izquierda
+    if (Math.random() < 0.5) duckContainer.classList.add('from-right');
     duckContainer.style.animationDuration = duration + 's';
 
     duckContainer.innerHTML = `
@@ -234,9 +245,9 @@ function spawnDuck() {
         savePlay({ name: playerName, attempt: attemptNumber, hits: ducksHitCount, done: false });
         updateProgressBar();
         
-        if (ducksHitCount === 3) showBonus('¡BONO 50%!');
-        if (ducksHitCount === 6) showBonus('¡BONO 100%!');
-        if (ducksHitCount === 9) showBonus('¡BONO 150%!');
+        if (ducksHitCount === BONUS_TIERS.b50)  showBonus('¡BONO 50%!');
+        if (ducksHitCount === BONUS_TIERS.b100) showBonus('¡BONO 100%!');
+        if (ducksHitCount === BONUS_TIERS.b150) showBonus('¡BONO 150%!');
         
         playShotSound();
         triggerMuzzleFlash();
@@ -245,7 +256,7 @@ function spawnDuck() {
         duckBody.classList.add('duck-hit');
         setTimeout(() => duckContainer.remove(), 300);
 
-        if (ducksHitCount === 12) {
+        if (ducksHitCount === BONUS_TIERS.b200) {
             showBonus('¡BONO 200%!');
             setTimeout(() => endGame(), 600);
         }
@@ -259,7 +270,7 @@ function spawnDuck() {
     }, duration * 1000);
 
     if (ducksRemaining > 0) {
-        setTimeout(spawnDuck, Math.random() * 1000 + 600);
+        setTimeout(spawnDuck, Math.random() * (SPAWN_GAP_MAX - SPAWN_GAP_MIN) + SPAWN_GAP_MIN);
     }
 }
 
@@ -314,3 +325,14 @@ function showSavedResult() {
 }
 
 if (loadPlay()) showSavedResult();
+
+// Marcas del medidor de bono según los aciertos configurados
+(function setTicks() {
+    const ticks = document.querySelectorAll('.progress-bar .tick');
+    const vals = [BONUS_TIERS.b50, BONUS_TIERS.b100, BONUS_TIERS.b150, BONUS_TIERS.b200];
+    ticks.forEach((t, i) => {
+        if (vals[i] === undefined) return;
+        t.style.left = (vals[i] / WINNING_SCORE * 100) + '%';
+        const sp = t.querySelector('span'); if (sp) sp.textContent = vals[i];
+    });
+})();

@@ -408,8 +408,8 @@ h1{ margin:0; line-height:0; }
 .duck-container{
   position:absolute;
   bottom:200px;
-  width:104px;
-  height:175px;
+  width:84px;
+  height:165px;
   z-index:6;
   animation:moveDuck linear forwards;
 }
@@ -429,8 +429,8 @@ h1{ margin:0; line-height:0; }
   top:0;
   left:50%;
   transform:translateX(-50%);
-  width:100px;
-  height:112px;
+  width:80px;
+  height:90px;
   cursor:crosshair;
   z-index:2;
   filter:drop-shadow(0 0 10px rgba(170,2,229,.6)) drop-shadow(2px 5px 6px rgba(0,0,0,0.45));
@@ -703,8 +703,8 @@ h1{ margin:0; line-height:0; }
   #player-box{ top:calc(50% - 165px); }
   .final-bonus{ font-size:2.4rem; }
 
-  .duck-container{ width:76px; height:150px; }
-  .duck-wrapper{ width:72px; height:82px; }
+  .duck-container{ width:64px; height:145px; }
+  .duck-wrapper{ width:60px; height:68px; }
   .bush{ width:90px; height:80px; }
 
   :root{ --rifle-w:118vw; --flash-size:40px; }
@@ -735,4 +735,12 @@ h1{ margin:0; line-height:0; }
   #score-board{ font-size:1.7rem; }
   #bonus-popup{ font-size:clamp(2rem, 9vw, 3rem); }
   :root{ --flash-size:30px; }
+}
+
+/* Perritos que cruzan de derecha a izquierda */
+.duck-container.from-right{ animation-name:moveDuckReverse; }
+.duck-container.from-right .dog-target{ transform:scaleX(-1); }
+@keyframes moveDuckReverse{
+  from{ left:calc(100vw + 110px); }
+  to{ left:-110px; }
 }

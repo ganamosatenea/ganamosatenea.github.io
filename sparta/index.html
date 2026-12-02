@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GANAMOS - Spartan Glory</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="game-container">
+        <canvas id="gameCanvas" width="720" height="1280"></canvas>
+    </div>
+
+    <!-- Usuario -->
+    <div id="player-gate" class="overlay">
+        <div class="card">
+            <img class="card-dog" src="perrito-espartano.png" alt="" draggable="false">
+            <img class="card-logo" src="logo-ganamos.png" alt="GANAMOS" draggable="false">
+            <div class="card-title">SPARTAN GLORY</div>
+            <p class="card-sub">Tocá la pantalla para volar y pasá entre las columnas. ¡Cuantas más pases, más bono!</p>
+            <label for="player-name">Tu usuario de Ganamos</label>
+            <input id="player-name" type="text" maxlength="24" autocomplete="off" placeholder="Escribí tu usuario">
+            <div id="player-error">Poné tu usuario para jugar</div>
+            <button id="player-ok" class="btn-violet">¡DALE, A JUGAR!</button>
+            <p class="card-note">Una partida por día</p>
+        </div>
+    </div>
+
+    <!-- Cartel final -->
+    <div id="final-modal" class="overlay hidden">
+        <div class="card">
+            <img class="card-dog" src="perrito-espartano.png" alt="" draggable="false">
+            <h2 id="final-title">¡Ganaste!</h2>
+            <div id="final-prize">BONO DEL 100%</div>
+            <div class="prize-ticket">
+                <div><span>Usuario</span><b id="ticket-user">-</b></div>
+                <div><span>Fecha</span><b id="ticket-date">-</b></div>
+                <div><span>Hora</span><b id="ticket-time">-</b></div>
+                <div><span>Columnas</span><b id="ticket-score">0</b></div>
+            </div>
+            <button id="claim-btn" class="btn-claim">
+                <span>RECLAMAR PREMIO 📸</span>
+                <small>Sacale captura y mandala acá</small>
+            </button>
+            <p id="final-note" class="card-note">Volvé mañana por otra partida 🛡️</p>
+        </div>
+    </div>
+
+    <script src="config.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>

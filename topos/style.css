@@ -402,3 +402,11 @@ button#start-btn:disabled {
     font-weight: 700;
     margin-top: 10px;
 }
+
+.final-note {
+    margin: 12px 0 0;
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--chrome);
+    line-height: 1.35;
+}

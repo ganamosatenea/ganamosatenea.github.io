@@ -37,7 +37,6 @@ const finalModal = document.querySelector('#final-modal');
 const finalTitle = document.querySelector('#final-title');
 const finalMessage = document.querySelector('#final-message');
 const claimBtn = document.querySelector('#claim-btn');
-const retryBtn = document.querySelector('#retry-btn');
 const playerBox = document.querySelector('#player-box');
 const playerInput = document.querySelector('#player-name');
 const playerError = document.querySelector('#player-error');
@@ -122,6 +121,7 @@ holes.forEach(hole => {
         if (hole === activeHole && isPlaying) {
             score++;
             scoreDisplay.textContent = score;
+            savePlay({ name: playerName, score, done: false });
 
             hole.classList.remove('mole');
             activeHole = null;
@@ -163,31 +163,37 @@ function endGame() {
     holes.forEach(hole => hole.classList.remove('mole'));
     activeHole = null;
 
-    const achievedBonus = getAchievedBonusPercentage();
+    const play = { name: playerName, score, bonus: getAchievedBonusPercentage(), at: new Date().toISOString(), done: true };
+    savePlay(play);
+    showFinal(play);
+}
 
-    // Fecha y hora de Argentina
-    const now = new Date();
-    const formattedDate = now.toLocaleDateString('es-AR', { timeZone: TZ_AR, day: '2-digit', month: '2-digit', year: 'numeric' });
-    const formattedTime = now.toLocaleTimeString('es-AR', { timeZone: TZ_AR, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
+// Muestra el cartel final (al terminar y al volver a entrar el mismo día)
+function showFinal(play) {
+    const won = play.bonus > 0;
+    const formattedDate = new Date(play.at).toLocaleDateString('es-AR', { timeZone: TZ_AR, day: '2-digit', month: '2-digit', year: 'numeric' });
+    const formattedTime = new Date(play.at).toLocaleTimeString('es-AR', { timeZone: TZ_AR, hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false });
 
-    const won = achievedBonus > 0;
     finalTitle.textContent = won ? '¡Ganaste!' : '¡Uh, casi!';
-    finalMessage.textContent = won ? `BONO DEL ${achievedBonus}%` : 'SIN BONO';
-    document.querySelector('#ticket-user').textContent = playerName || '-';
+    finalMessage.textContent = won ? `BONO DEL ${play.bonus}%` : 'SIN BONO';
+    document.querySelector('#ticket-user').textContent = play.name || '-';
     document.querySelector('#ticket-date').textContent = formattedDate;
     document.querySelector('#ticket-time').textContent = formattedTime + ' hs';
-    document.querySelector('#ticket-score').textContent = score;
+    document.querySelector('#ticket-score').textContent = play.score;
     claimBtn.style.display = won ? 'flex' : 'none';
-    retryBtn.classList.toggle('hidden', won);
+    finalNote.textContent = won ? 'Volvé mañana por otra partida 🐹' : 'Ya jugaste hoy. ¡Volvé mañana para intentarlo de nuevo!';
     finalModal.classList.toggle('no-bonus', !won);
     finalModal.classList.remove('hidden');
 
-    startButton.disabled = false;
-    playerBox.style.display = 'flex';
+    // Ya jugó hoy: no se puede volver a jugar hasta mañana
+    startButton.disabled = true;
+    startButton.textContent = 'Volvé mañana';
+    playerBox.style.display = 'none';
 }
 
 startButton.addEventListener('click', () => {
     if (isPlaying) return;
+    if (loadPlay()) { showSavedResult(); return; }
     const name = playerInput.value.trim();
     if (!name) {
         playerError.style.display = 'block';
@@ -197,6 +203,7 @@ startButton.addEventListener('click', () => {
     playerName = name;
     try { localStorage.setItem(NAME_KEY, name); } catch (e) {}
     playerBox.style.display = 'none';
+    savePlay({ name: playerName, score: 0, done: false });
 
     score = 0;
     currentTime = 15;
@@ -214,7 +221,35 @@ startButton.addEventListener('click', () => {
     countDownTimerId = setInterval(countDown, 1000);
 });
 
-// Sin bono: cerrar el cartel y volver a jugar
-retryBtn.addEventListener('click', () => {
-    finalModal.classList.add('hidden');
-});
+// ===== Una partida por día (se libera a las 00:00 de Argentina) =====
+const PLAY_KEY = 'ganamosToposPartida';
+const finalNote = document.querySelector('#final-note');
+
+function todayAR() {
+    return new Date().toLocaleDateString('en-CA', { timeZone: TZ_AR });
+}
+function savePlay(data) {
+    try { localStorage.setItem(PLAY_KEY, JSON.stringify(Object.assign({ day: todayAR() }, data))); } catch (e) {}
+}
+function loadPlay() {
+    try {
+        const p = JSON.parse(localStorage.getItem(PLAY_KEY)) || null;
+        return (p && p.day === todayAR()) ? p : null;
+    } catch (e) { return null; }
+}
+
+// Si recargó a mitad de partida, cuenta como jugada con los topos que llevaba
+function showSavedResult() {
+    const p = loadPlay();
+    if (!p) return;
+    if (!p.done) {
+        score = p.score || 0;
+        p.bonus = getAchievedBonusPercentage();
+        p.at = new Date().toISOString();
+        p.done = true;
+        savePlay(p);
+    }
+    showFinal(p);
+}
+
+if (loadPlay()) showSavedResult();

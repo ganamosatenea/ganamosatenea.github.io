@@ -118,8 +118,9 @@ function renderFinalPopup({ title, bonus, level, fecha, hora }) {
                     <span>RECLAMAR PREMIO 📸</span>
                     <small>Sacale captura y mandala acá</small>
                 </button>
+                <div class="final-note">Volvé mañana por otro tiro 🐶</div>
             ` : `
-                <div class="final-note">Ya usaste tu tiro. ¡Estate atento a las próximas promos!</div>
+                <div class="final-note">Ya usaste tu tiro de hoy. ¡Volvé mañana para jugar de nuevo!</div>
             `}
         </div>
     `;
@@ -279,12 +280,19 @@ container.addEventListener('pointerdown', (e) => {
     triggerMuzzleFlash();
 }, { passive: true });
 
-// ===== Una sola partida por dispositivo =====
+// ===== Una partida por día (se libera a las 00:00 de Argentina) =====
 const PLAY_KEY = 'ganamos_duckat_partida';
 
-function savePlay(data) { storeSet(PLAY_KEY, JSON.stringify(data)); }
+function todayAR() {
+    return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Argentina/Buenos_Aires' });
+}
+function savePlay(data) { storeSet(PLAY_KEY, JSON.stringify(Object.assign({ day: todayAR() }, data))); }
 function loadPlay() {
-    try { return JSON.parse(storeGet(PLAY_KEY)) || null; } catch (e) { return null; }
+    try {
+        const p = JSON.parse(storeGet(PLAY_KEY)) || null;
+        // Solo cuenta la partida de hoy; la de días anteriores ya no bloquea
+        return (p && p.day === todayAR()) ? p : null;
+    } catch (e) { return null; }
 }
 
 // Muestra el resultado guardado (también si recargó la página a mitad de partida)

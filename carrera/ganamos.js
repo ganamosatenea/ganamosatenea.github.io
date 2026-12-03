@@ -2,7 +2,7 @@
 // Usuario, una jugada por día (00:00 de Argentina), cartel final con fecha/hora y link de reclamo.
 const G = (() => {
   const TZ = 'America/Argentina/Buenos_Aires';
-  const CLAIM_URL = 'https://www.ganamos.latino/';
+  const CLAIM_URL = 'https://ganamos.latino/';
   let cfg = {};
   let playerName = '';
 

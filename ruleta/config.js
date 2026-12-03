@@ -2,7 +2,7 @@
 const SITE_CONFIG = {
     source: 'ganamos',
     // A dónde lleva el botón "RECLAMAR PREMIO"
-    chatUrl: 'https://www.ganamos.latino/',
+    chatUrl: 'https://ganamos.latino/',
     prizes: {
         'Un BONO del 100%👀': '¡Hola! Gané un BONO del 100% en la Ruleta de Ganamos 🎡, ¡quiero reclamarlo!',
         'Un BONO del 150%🤯': '¡Hola! Gané un BONO del 150% en la Ruleta de Ganamos 🎡, ¡quiero reclamarlo!',

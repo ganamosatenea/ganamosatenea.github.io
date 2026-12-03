@@ -526,7 +526,7 @@ function renderFinal(isReload){
   const btn = by('btnReclamarTateti');
   if(btn){
     btn.onclick = () => {
-      const url = (typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.chatUrl) ? SITE_CONFIG.chatUrl : 'https://www.ganamos.latino/';
+      const url = (typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.chatUrl) ? SITE_CONFIG.chatUrl : 'https://ganamos.latino/';
       window.location.href = url;
     };
   }

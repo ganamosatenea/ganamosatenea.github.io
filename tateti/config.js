@@ -2,7 +2,7 @@
 const SITE_CONFIG = {
     source: 'ganamos',
     // A dónde lleva el botón "RECLAMAR PREMIO"
-    chatUrl: 'https://www.ganamos.latino/',
+    chatUrl: 'https://ganamos.latino/',
     prizes: {
         1: '¡Hola! Gané el BONO DEL 100% + 1000 FICHAS en el Tatetí de Ganamos ⭕❌, ¡quiero reclamarlo!',
         2: '¡Hola! Gané el BONO DEL 150% + 1500 FICHAS en el Tatetí de Ganamos ⭕❌, ¡quiero reclamarlo!',

@@ -227,7 +227,7 @@
 // 3. Tu función universal (VERSIÓN CAPTURA MANUAL)
 window.claim = function() {
     // Lleva al sitio de Ganamos
-    window.location.href = SITE_CONFIG.chatUrl || 'https://www.ganamos.latino/';
+    window.location.href = SITE_CONFIG.chatUrl || 'https://ganamos.latino/';
 };
   function weightedRandom(arr) {
     const total = arr.reduce((s, x) => s + (x.weight || 1), 0);

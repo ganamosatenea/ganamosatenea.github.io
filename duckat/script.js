@@ -107,7 +107,7 @@ function renderFinalPopup({ title, bonus, level, fecha, hora }) {
     
     const isWinner = level !== 'none';
     const CFG = (typeof SITE_CONFIG !== 'undefined') ? SITE_CONFIG : {};
-    const chatUrl = CFG.chatUrl || "https://www.ganamos.latino/"; // URL del botón de premio
+    const chatUrl = CFG.chatUrl || "https://ganamos.latino/"; // URL del botón de premio
 
     startBtn.innerHTML = `
         <img class="final-dog" src="assets/perrito.png" alt="" draggable="false" />

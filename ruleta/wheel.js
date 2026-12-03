@@ -132,7 +132,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const NAME_KEY = 'ganamos_ruleta_usuario';
   const TZ_AR = 'America/Argentina/Buenos_Aires';
   const CFG = (typeof SITE_CONFIG !== 'undefined') ? SITE_CONFIG : {};
-  const CLAIM_URL = CFG.chatUrl || 'https://www.ganamos.latino/';
+  const CLAIM_URL = CFG.chatUrl || 'https://ganamos.latino/';
 
   // Día en hora de Argentina (AAAA-MM-DD)
   function todayKey() { return new Date().toLocaleDateString('en-CA', { timeZone: TZ_AR }); }

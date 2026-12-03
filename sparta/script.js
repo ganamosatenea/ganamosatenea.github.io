@@ -262,7 +262,7 @@ function showFinal(play) {
 }
 
 document.getElementById('claim-btn').addEventListener('click', () => {
-    const url = (typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.chatUrl) ? SITE_CONFIG.chatUrl : 'https://www.ganamos.latino/';
+    const url = (typeof SITE_CONFIG !== 'undefined' && SITE_CONFIG.chatUrl) ? SITE_CONFIG.chatUrl : 'https://ganamos.latino/';
     window.location.href = url;
 });
 

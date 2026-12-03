@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GANAMOS - Carrera del Perrito</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ganamos.css">
+  <style>
+
+.run-wrap { position: relative; width: min(440px, 96vw); margin: 0 auto 10px; }
+#run { display: block; width: 100%; height: auto; aspect-ratio: 4 / 5; border: 4px solid var(--gold); border-radius: 20px;
+  background: var(--violet-darker); box-shadow: 0 16px 40px rgba(0,0,0,.55), 0 0 30px rgba(170,2,229,.5); touch-action: none; cursor: pointer; }
+.hint { font-size: 14px; font-weight: 700; color: var(--chrome); margin: 4px 0; }
+.legend { font-size: 13px; font-weight: 700; color: var(--gold-light); }
+
+  </style>
+</head>
+<body>
+  <header class="g-header">
+    <img class="g-logo" src="logo-ganamos.png" alt="GANAMOS">
+    <h1 class="g-title">Carrera del Perrito</h1>
+    <p class="g-sub">¡Saltá las fichas y llegá a la meta!</p>
+  </header>
+  <main class="g-stage">
+    <div class="g-hud"><div><span>Saltos</span><b id="hud-saltos">0</b></div><div><span>Bono</span><b id="hud-bono">50%</b></div></div>
+    <div class="run-wrap"><canvas id="run" width="720" height="900"></canvas></div>
+    <p class="hint">Tocá la pantalla para saltar las pilas de fichas</p>
+    <p class="legend" id="legend"></p>
+  </main>
+  <script src="config.js"></script>
+  <script src="ganamos.js"></script>
+  <script src="juego.js"></script>
+</body>
+</html>

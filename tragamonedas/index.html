@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>GANAMOS - Tragamonedas</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Open+Sans:ital,wght@0,600;0,700;0,800;1,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="ganamos.css">
+  <style>
+
+.machine { width: min(400px, 94vw); margin: 4px auto 12px; padding: 16px 14px 18px; border-radius: 26px;
+  background: linear-gradient(180deg, var(--violet), var(--violet-deep) 60%, var(--violet-darker));
+  border: 5px solid var(--gold); box-shadow: 0 18px 40px rgba(0,0,0,.6), 0 0 34px rgba(170,2,229,.55), inset 0 2px 0 rgba(255,255,255,.25); }
+.lights { display: flex; justify-content: space-between; margin: -4px 6px 10px; }
+.lights i { width: 12px; height: 12px; border-radius: 50%; background: #E5B94E; box-shadow: 0 0 10px #E5B94E; animation: blink 1s infinite alternate; }
+.lights i:nth-child(even) { animation-delay: .5s; }
+@keyframes blink { from { opacity: .3; } to { opacity: 1; } }
+.reels { position: relative; display: flex; gap: 8px; padding: 10px; border-radius: 16px; background: #0b0416; border: 3px solid #8a6417; }
+.reel { flex: 1; height: 255px; overflow: hidden; border-radius: 10px; position: relative;
+  background: linear-gradient(180deg, #d9d2e3 0%, #ffffff 30%, #ffffff 70%, #d9d2e3 100%); }
+.strip { will-change: transform; }
+.sym { height: 85px; display: flex; align-items: center; justify-content: center; font-size: 50px; }
+.sym img { width: 70px; height: auto; filter: drop-shadow(0 2px 3px rgba(0,0,0,.35)); }
+.payline { position: absolute; left: 4px; right: 4px; top: 50%; height: 85px; transform: translateY(-50%);
+  border: 3px solid rgba(229,185,78,.9); border-radius: 10px; pointer-events: none; box-shadow: 0 0 14px rgba(229,185,78,.6); }
+.reels.win .payline { animation: glow .5s infinite alternate; }
+@keyframes glow { to { box-shadow: 0 0 30px rgba(229,185,78,1); background: rgba(229,185,78,.18); } }
+.paytable { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 12px 4px 0; font-size: 13px; font-weight: 800; color: var(--gold-light); }
+.paytable span { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 4px; border-radius: 8px; background: rgba(17,7,32,.5); }
+.paytable img { width: 20px; }
+#spin { margin-top: 14px; width: 100%; font-size: 24px; }
+.hint { font-size: 14px; font-weight: 700; color: var(--chrome); margin: 6px 0; }
+
+  </style>
+</head>
+<body>
+  <header class="g-header">
+    <img class="g-logo" src="logo-ganamos.png" alt="GANAMOS">
+    <h1 class="g-title">Tragamonedas</h1>
+    <p class="g-sub">¡Alineá 3 perritos y llevate el 200%!</p>
+  </header>
+  <main class="g-stage">
+    <div class="machine">
+      <div class="lights"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div class="reels" id="reels">
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+        <div class="reel"><div class="strip"></div></div>
+        <div class="payline"></div>
+      </div>
+      <div class="paytable">
+        <span><img src="perrito.png" alt=""><img src="perrito.png" alt=""><img src="perrito.png" alt=""> 200%</span>
+        <span>💎💎💎 150%</span>
+        <span>💰💰💰 100%</span>
+        <span>Otra combinación 50%</span>
+      </div>
+      <button class="g-btn" id="spin" disabled>¡GIRAR!</button>
+    </div>
+    <p class="hint" id="hint">Tenés una tirada por día</p>
+  </main>
+  <script src="config.js"></script>
+  <script src="ganamos.js"></script>
+  <script src="juego.js"></script>
+</body>
+</html>

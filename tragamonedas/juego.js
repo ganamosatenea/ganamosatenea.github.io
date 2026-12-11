@@ -1,11 +1,28 @@
 // ===================== GANAMOS · TRAGAMONEDAS =====================
 // ================= DIFICULTAD: probabilidad de cada premio (suman 100) =================
-const PREMIOS = { 50: 35, 100: 40, 150: 22, 200: 3 };
-// 3 perritos = 200% · 3 diamantes = 150% · 3 bolsas = 100% · otra combinación = 50%
+const PREMIOS = {
+  b50: 30,    // Bono 50%            → cualquier combinación sin premio
+  b100: 33,   // Bono 100%           → 💰💰💰
+  b150: 18,   // Bono 150%           → 💎💎💎
+  b200: 3,    // Bono 200%           → 🐶🐶🐶 (difícil)
+  cb5: 8,     // Cashback 5%         → ⭐⭐⭐
+  cb10: 3,    // Cashback 10%        → 🍀🍀🍀
+  fichas500: 5 // 500 fichas gratis  → 🪙🪙🪙
+};
 // =====================================================================================
 
-const SYMBOLS = ['dog', '💎', '💰', '♠️', '🎁', '⭐'];
-const TRIPLE = { 200: 'dog', 150: '💎', 100: '💰' };
+// Qué es cada premio, cómo se muestra y qué símbolo lo forma
+const INFO = {
+  b50:  { label: 'BONO DEL 50%',  bonus: 50,  sym: null },
+  b100: { label: 'BONO DEL 100%', bonus: 100, sym: '💰' },
+  b150: { label: 'BONO DEL 150%', bonus: 150, sym: '💎' },
+  b200: { label: 'BONO DEL 200%', bonus: 200, sym: 'dog' },
+  cb5:  { label: 'CASHBACK 5%',   bonus: 'cb5',  sym: '⭐' },
+  cb10: { label: 'CASHBACK 10%',  bonus: 'cb10', sym: '🍀' },
+  fichas500: { label: '500 FICHAS GRATIS', bonus: 'fichas500', sym: '🪙' }
+};
+const SYMBOLS = ['dog', '💎', '💰', '⭐', '🍀', '🪙', '♠️', '🎁'];
+const TRIPLE = Object.fromEntries(Object.entries(INFO).filter(([, v]) => v.sym).map(([k, v]) => [k, v.sym]));
 const reelsEl = document.getElementById('reels');
 const strips = [...document.querySelectorAll('.strip')];
 const spinBtn = document.getElementById('spin');
@@ -45,7 +62,7 @@ function spin() {
   if (spinBtn.disabled) return;
   spinBtn.disabled = true;
   reelsEl.classList.remove('win');
-  const bonus = G.pick(PREMIOS);
+  const bonus = G.pick(PREMIOS);   // id del premio: 'b50', 'cb5', 'fichas500'…
   const line = lineFor(bonus);
   // Se guarda antes de girar: recargar no cambia el resultado
   G.save({ done: false, bonus, line });
@@ -64,8 +81,8 @@ function spin() {
   setTimeout(() => {
     const triple = line[0] === line[1] && line[1] === line[2];
     if (triple) reelsEl.classList.add('win');
-    hint.textContent = bonus >= 200 ? '¡TRES PERRITOS! 🐶🐶🐶' : triple ? '¡Tres iguales!' : '¡Premio de 50%!';
-    G.finish({ bonus, score: triple ? 'Tres iguales' : 'Combinación', delay: 900, extra: { line } });
+    hint.textContent = bonus === 'b200' ? '¡TRES PERRITOS! 🐶🐶🐶' : triple ? '¡Tres iguales! ' + INFO[bonus].label : '¡Premio de 50%!';
+    G.finish({ bonus: INFO[bonus].bonus, label: INFO[bonus].label, score: triple ? 'Tres iguales' : 'Combinación', delay: 900, extra: { line, prize: bonus } });
   }, total);
 }
 
@@ -75,16 +92,17 @@ showStatic([rnd(SYMBOLS), rnd(SYMBOLS), rnd(SYMBOLS)]);
 G.setup({
   key: 'ganamosTragamonedasJugada',
   title: 'Tragamonedas',
-  howTo: 'Tenés una tirada por día. Tres perritos dan 200%, tres diamantes 150%, tres bolsas 100% y cualquier otra combinación 50%.',
+  howTo: 'Tenés una tirada por día. Alineá 3 símbolos iguales para ganar el premio de la tabla. Cualquier otra combinación te da un bono del 50%.',
   scoreLabel: 'Tirada',
   onReady() { spinBtn.disabled = false; hint.textContent = 'Tocá ¡GIRAR! para tirar'; },
   finishFromSaved(p) {
-    const line = p.line || lineFor(p.bonus);
+    const id = INFO[p.bonus] ? p.bonus : 'b50';
+    const line = p.line || lineFor(id);
     const triple = line[0] === line[1] && line[1] === line[2];
-    return { bonus: p.bonus, score: triple ? 'Tres iguales' : 'Combinación', extra: { line } };
+    return { bonus: INFO[id].bonus, label: INFO[id].label, score: triple ? 'Tres iguales' : 'Combinación', extra: { line, prize: id } };
   },
   onLocked(p) {
-    showStatic(p.line || lineFor(p.bonus));
+    showStatic(p.line || lineFor(p.prize || 'b50'));
     if (p.line && p.line[0] === p.line[1] && p.line[1] === p.line[2]) reelsEl.classList.add('win');
     spinBtn.disabled = true;
     hint.textContent = 'Ya jugaste hoy. ¡Volvé mañana!';

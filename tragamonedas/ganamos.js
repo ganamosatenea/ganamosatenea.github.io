@@ -26,8 +26,9 @@ const G = (() => {
     const entries = Object.entries(weights);
     const total = entries.reduce((s, [, w]) => s + w, 0);
     let r = Math.random() * total;
-    for (const [k, w] of entries) { r -= w; if (r < 0) return Number(k); }
-    return Number(entries[entries.length - 1][0]);
+    const out = (k) => (isNaN(Number(k)) ? k : Number(k));   // acepta claves numéricas (50, 100…) o de texto ('cb5'…)
+    for (const [k, w] of entries) { r -= w; if (r < 0) return out(k); }
+    return out(entries[entries.length - 1][0]);
   }
 
   function injectOverlays() {
@@ -68,19 +69,20 @@ const G = (() => {
   function showFinal(p) {
     const titles = { 200: '¡INCREÍBLE!', 150: '¡Muy bien!', 100: '¡Bien ahí!', 50: '¡Ganaste!' };
     $('g-final-title').textContent = p.title || titles[p.bonus] || '¡Ganaste!';
-    $('g-final-prize').textContent = 'BONO DEL ' + p.bonus + '%';
+    // p.label permite premios que no son bono (cashback, fichas gratis…)
+    $('g-final-prize').textContent = p.label || ('BONO DEL ' + p.bonus + '%');
     $('g-t-user').textContent = p.name || '-';
     $('g-t-date').textContent = fecha(p.at);
     $('g-t-time').textContent = hora(p.at);
     $('g-t-score').textContent = p.score != null ? p.score : cfg.title;
-    $('g-final-card').classList.toggle('top', p.bonus >= 200);
+    $('g-final-card').classList.toggle('top', p.bonus === 200);
     $('g-final').classList.remove('hidden');
-    if (p.bonus >= 150 && !p.restored) confetti();
+    if ((p.bonus === 150 || p.bonus === 200 || p.big) && !p.restored) confetti();
   }
 
   // Termina la jugada: guarda el resultado y muestra el cartel
-  function finish({ bonus, score, delay = 600, extra = {} }) {
-    const p = Object.assign({}, extra, { name: playerName, bonus, score, at: new Date().toISOString(), done: true });
+  function finish({ bonus, score, label, delay = 600, extra = {} }) {
+    const p = Object.assign({}, extra, { name: playerName, bonus, score, label, at: new Date().toISOString(), done: true });
     save(p);
     setTimeout(() => showFinal(p), delay);
     return p;

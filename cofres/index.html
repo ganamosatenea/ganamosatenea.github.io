@@ -21,7 +21,7 @@
 .chest.shake { animation: shake .5s ease-in-out 2; }
 @keyframes shake { 0%,100% { transform: rotate(0); } 25% { transform: rotate(-6deg); } 75% { transform: rotate(6deg); } }
 .chest .label { position: absolute; left: 50%; top: 2%; transform: translate(-50%, 10px) scale(.4); opacity: 0;
-  padding: 4px 10px; border-radius: 999px; font-size: 18px; font-weight: 800; white-space: nowrap;
+  padding: 4px 9px; border-radius: 999px; font-size: 15px; line-height: 1.1; text-align: center; font-weight: 800; white-space: nowrap;
   background: linear-gradient(180deg, var(--gold-light), var(--gold)); color: var(--night); border: 2px solid #fff;
   box-shadow: 0 0 16px rgba(229,185,78,.9); transition: all .45s cubic-bezier(.2,.8,.3,1.4); }
 .chest.open .label { opacity: 1; transform: translate(-50%, -22px) scale(1); }
@@ -38,7 +38,7 @@
   <header class="g-header">
     <img class="g-logo" src="logo-ganamos.png" alt="GANAMOS">
     <h1 class="g-title">Elegí el Cofre</h1>
-    <p class="g-sub">¡Uno de estos cofres tiene tu bono!</p>
+    <p class="g-sub">¡Uno de estos cofres tiene tu premio!</p>
   </header>
   <main class="g-stage">
     <div class="chests locked" id="chests">
@@ -112,8 +112,22 @@
   <rect x="50" y="44" width="20" height="24" rx="4" fill="#E5B94E" stroke="#8a6417" stroke-width="2"/>
   <path d="M60 50 l-5 6 h3 l-1 5 h6 l-1-5 h3 z" fill="#16032b"/>
 </svg></div>
+      <div class="chest" data-i="5"><span class="label"></span><svg viewBox="0 0 120 110" xmlns="http://www.w3.org/2000/svg">
+  <rect x="14" y="50" width="92" height="54" rx="8" fill="#4D1A87" stroke="#16032b" stroke-width="3"/>
+  <rect x="14" y="50" width="92" height="12" fill="#2a0a52"/>
+  <rect x="24" y="50" width="10" height="54" fill="#E5B94E" stroke="#8a6417" stroke-width="2"/>
+  <rect x="86" y="50" width="10" height="54" fill="#E5B94E" stroke="#8a6417" stroke-width="2"/>
+  <g class="lid">
+    <path d="M14 52 L14 34 Q14 14 60 14 Q106 14 106 34 L106 52 Z" fill="#AA02E5" stroke="#16032b" stroke-width="3"/>
+    <rect x="24" y="16" width="10" height="36" fill="#E5B94E" stroke="#8a6417" stroke-width="2"/>
+    <rect x="86" y="16" width="10" height="36" fill="#E5B94E" stroke="#8a6417" stroke-width="2"/>
+    <path d="M30 26 Q60 18 90 26" stroke="#e9b3ff" stroke-width="3" fill="none" opacity=".6"/>
+  </g>
+  <rect x="50" y="44" width="20" height="24" rx="4" fill="#E5B94E" stroke="#8a6417" stroke-width="2"/>
+  <path d="M60 50 l-5 6 h3 l-1 5 h6 l-1-5 h3 z" fill="#16032b"/>
+</svg></div>
     </div>
-    <p class="hint" id="hint">Elegí uno de los 5 cofres</p>
+    <p class="hint" id="hint">Elegí uno de los 6 cofres</p>
   </main>
   <script src="config.js"></script>
   <script src="ganamos.js"></script>

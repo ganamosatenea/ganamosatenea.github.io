@@ -30,6 +30,7 @@
 .paytable { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 10px; margin: 12px 4px 0; font-size: 13px; font-weight: 800; color: var(--gold-light); }
 .paytable span { display: flex; align-items: center; justify-content: center; gap: 4px; padding: 4px; border-radius: 8px; background: rgba(17,7,32,.5); }
 .paytable img { width: 20px; }
+.paytable .wide { grid-column: 1 / -1; }
 #spin { margin-top: 14px; width: 100%; font-size: 24px; }
 .hint { font-size: 14px; font-weight: 700; color: var(--chrome); margin: 6px 0; }
 
@@ -51,10 +52,13 @@
         <div class="payline"></div>
       </div>
       <div class="paytable">
-        <span><img src="perrito.png" alt=""><img src="perrito.png" alt=""><img src="perrito.png" alt=""> 200%</span>
-        <span>💎💎💎 150%</span>
-        <span>💰💰💰 100%</span>
-        <span>Otra combinación 50%</span>
+        <span><img src="perrito.png" alt=""><img src="perrito.png" alt=""><img src="perrito.png" alt=""> Bono 200%</span>
+        <span>💎💎💎 Bono 150%</span>
+        <span>💰💰💰 Bono 100%</span>
+        <span>🍀🍀🍀 Cashback 10%</span>
+        <span>⭐⭐⭐ Cashback 5%</span>
+        <span>🪙🪙🪙 500 fichas gratis</span>
+        <span class="wide">Otra combinación: Bono 50%</span>
       </div>
       <button class="g-btn" id="spin" disabled>¡GIRAR!</button>
     </div>

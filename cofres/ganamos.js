@@ -43,7 +43,7 @@ const G = (() => {
           <input id="g-name" type="text" maxlength="24" autocomplete="off" placeholder="Escribí tu usuario">
           <div id="g-error" class="g-error">Poné tu usuario para jugar</div>
           <button id="g-ok" class="g-btn">¡Dale, a jugar!</button>
-          <p class="g-note">Una jugada por día · premios de 50% a 200%</p>
+          <p class="g-note">${cfg.gateNote || 'Una jugada por día · premios de 50% a 200%'}</p>
         </div>
       </div>
       <div id="g-final" class="g-overlay hidden">

@@ -63,6 +63,7 @@ G.setup({
   key: 'ganamosCofresJugada',
   title: 'Elegí el Cofre',
   howTo: 'Hay 6 cofres y cada uno guarda un premio: bonos, cashback o fichas gratis. Elegí uno: lo que tenga adentro es tu premio.',
+  gateNote: 'Una jugada por día · bonos, cashback y fichas gratis',
   scoreLabel: 'Elegiste',
   onReady() { box.classList.remove('locked'); },
   finishFromSaved(p) { const k = p.prizes ? p.prizes[p.chosen] : 'b50'; return { bonus: info(k).bonus, label: info(k).label, score: 'Cofre ' + (p.chosen + 1), extra: { chosen: p.chosen, prizes: p.prizes } }; },

@@ -93,6 +93,7 @@ G.setup({
   key: 'ganamosTragamonedasJugada',
   title: 'Tragamonedas',
   howTo: 'Tenés una tirada por día. Alineá 3 símbolos iguales para ganar el premio de la tabla. Cualquier otra combinación te da un bono del 50%.',
+  gateNote: 'Una tirada por día · bonos, cashback y fichas gratis',
   scoreLabel: 'Tirada',
   onReady() { spinBtn.disabled = false; hint.textContent = 'Tocá ¡GIRAR! para tirar'; },
   finishFromSaved(p) {
